@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icons/document.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/document-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/document-180.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+
+    <!-- /history: the local document library. Everything it lists lives in this
+         browser's IndexedDB and has never been uploaded, so there is nothing
+         here for a crawler to see and nothing that would mean the same thing
+         to a different visitor. Its UI language follows the app's i18n
+         (?locale=), not a per-language static page. -->
+    <title>Local history</title>
+    <meta name="robots" content="noindex" />
+    <script>
+      try {
+        var t = localStorage.getItem('ran-theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-ran-theme', t);
+          document.documentElement.setAttribute('theme', t);
+        }
+      } catch (e) {}
+    </script>
+    <script src="/theme-presentation.js"></script>
+    <link rel="stylesheet" href="/ran-fonts/fonts.css" />
+    <link rel="stylesheet" href="/ran-tokens.css" />
+    <link rel="stylesheet" href="/app-tokens.css" />
+    <!-- The site's chrome comes from the same stylesheet every other page uses,
+         rather than being re-measured here: this page is a destination people
+         reach from the homepage, and losing the header on the way there makes
+         it read as a different site. Shared bar, no footer -- an app surface,
+         not an article. -->
+    <link rel="stylesheet" href="/landing.css" />
+    <script src="/ranui-iife/theme-switch.iife.js" defer></script>
+  </head>
+
+  <body>
+    <header class="bar">
+      <a class="brand" href="/"><span class="wordmark">Document Editor</span></a>
+      <nav>
+        <a class="gh" href="https://github.com/ranuts/document" rel="noopener" target="_blank"> GitHub </a>
+        <r-theme-switch class="theme-switch" label="Theme"></r-theme-switch>
+      </nav>
+    </header>
+
+    <main id="history-root"></main>
+
+    <noscript>
+      <p style="max-width: 720px; margin: 0 auto; padding: var(--ran-space-6); font-family: var(--ran-font-family)">
+        This page needs JavaScript to read the documents stored in your browser.
+      </p>
+    </noscript>
+  </body>
+  <script type="module" src="./lib/history-page.ts"></script>
+</html>

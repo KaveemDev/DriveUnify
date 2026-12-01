@@ -9,8 +9,9 @@ import {
 import { uploadFile } from '../services/google-drive/upload';
 import { upsertCachedFile } from './useDrive';
 import { uploadDropboxFile } from '../services/dropbox/upload';
+import { uploadOneDriveFile } from '../services/onedrive/files';
 import { UPLOAD_MAX_SIZE } from '../config/constants';
-import { findAccountById } from '../utils/helpers';
+import { findAccountById, isOneDrive } from '../utils/helpers';
 
 const MAX_CONCURRENT = 3;
 
@@ -35,7 +36,7 @@ export const useUpload = () => {
 
     try {
       const isDropbox = (account.provider || '').toLowerCase().includes('dropbox');
-      const uploadFn = isDropbox ? uploadDropboxFile : uploadFile;
+      const uploadFn = isDropbox ? uploadDropboxFile : isOneDrive(account) ? uploadOneDriveFile : uploadFile;
 
       const result = await uploadFn(account.accessToken, file, {
         folderId,

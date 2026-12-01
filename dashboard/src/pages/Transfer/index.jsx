@@ -18,7 +18,7 @@ import { listDropboxFolders } from '../../api/dropboxApi';
 import { setConnectModalOpen } from '../../store/slices/uiSlice';
 import { getAccountColor } from '../../config/constants';
 import { formatFileSize, formatRelativeDate } from '../../utils/formatters';
-import { getAccountId, getFileAccountId, isFolder } from '../../utils/helpers';
+import { getAccountId, getFileAccountId, isFolder, isOneDrive } from '../../utils/helpers';
 import { isAccountExpired } from '../../utils/storage';
 
 const isDbx = (a) => (a?.provider || '').toLowerCase().includes('dropbox');
@@ -317,7 +317,9 @@ const Transfer = () => {
   const navigate = useNavigate();
   const { state: navState } = useLocation();
   const queryClient = useQueryClient();
-  const accounts = useAccountsWithStorage();
+  // shortcut: transfer.js only speaks Drive/Dropbox, so OneDrive is left out until it gets an adapter there.
+  const allAccounts = useAccountsWithStorage();
+  const accounts = useMemo(() => allAccounts.filter((a) => !isOneDrive(a)), [allAccounts]);
   const usable = accounts.filter((a) => !isAccountExpired(a));
   const byId = useMemo(() => Object.fromEntries(accounts.map((a) => [getAccountId(a), a])), [accounts]);
 

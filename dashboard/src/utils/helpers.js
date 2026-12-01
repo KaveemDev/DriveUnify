@@ -3,6 +3,11 @@ import { clsx } from 'clsx';
 export { clsx };
 
 // ── Download a file via URL ───────────────────────────────────
+// Authenticated content URL for a file (OneDrive's redirects to a pre-signed link).
+export const getFileContentUrl = (file) => (file.provider === 'onedrive'
+  ? `https://graph.microsoft.com/v1.0/me/drive/items/${encodeURIComponent(file.id)}/content`
+  : `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`);
+
 export const downloadFile = (url, filename, accessToken) => {
   const a = document.createElement('a');
   if (accessToken) {
@@ -51,10 +56,22 @@ export const getFolderLink = (folderId) =>
   `https://drive.google.com/drive/folders/${folderId}`;
 
 // ── Account identity ──────────────────────────────────────────
-// One email can own both a Drive and a Dropbox account, so identity is provider + email.
+export const isDropbox = (accountOrFile) => (accountOrFile?.provider || '').toLowerCase().includes('dropbox');
+export const isOneDrive = (accountOrFile) => (accountOrFile?.provider || '').toLowerCase().includes('onedrive');
+
+export const getProviderName = (provider) => {
+  const p = { provider };
+  if (isDropbox(p)) return 'Dropbox';
+  if (isOneDrive(p)) return 'OneDrive';
+  return 'Google Drive';
+};
+
+// One email can own a Drive, a Dropbox and a OneDrive account, so identity is provider + email.
 // Matches the Firestore doc id in users/{uid}/connected_accounts.
-export const getAccountId = ({ provider, email }) =>
-  `${(provider || '').toLowerCase().includes('dropbox') ? 'dropbox_' : ''}${(email || '').replace(/[@.]/g, '_')}`;
+export const getAccountId = (account) => {
+  const prefix = isDropbox(account) ? 'dropbox_' : isOneDrive(account) ? 'onedrive_' : '';
+  return `${prefix}${(account.email || '').replace(/[@.]/g, '_')}`;
+};
 
 export const getFileAccountId = (file) =>
   getAccountId({ provider: file.provider, email: file.accountEmail });

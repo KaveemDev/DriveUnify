@@ -1,0 +1,72 @@
+{
+  "name": "driveunify-office",
+  "version": "1.0.0",
+  "packageManager": "pnpm@11.4.0",
+  "description": "DriveUnify Office - Local-first browser editor and viewer for Word, Excel, PowerPoint and PDF.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host --force",
+    "build": "sh ./bin/build.sh",
+    "build:single": "node bin/bundle_single_html.js",
+    "preview": "vite preview",
+    "tsc": "pnpm --recursive --filter '@ranuts/*' build && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:ts": "oxlint --deny-warnings && pnpm run tsc",
+    "lint": "pnpm run lint:ts"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "keywords": [
+    "onlyoffice",
+    "document-editor",
+    "privacy",
+    "web-based",
+    "docx",
+    "xlsx",
+    "pptx",
+    "csv",
+    "wasm",
+    "webassembly",
+    "local-editor",
+    "browser-editor",
+    "document-converter",
+    "office-suite",
+    "pdf"
+  ],
+  "author": "ranuts",
+  "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ranuts/document.git"
+  },
+  "homepage": "https://edit.chaxus.com/",
+  "bugs": {
+    "url": "https://github.com/ranuts/document/issues"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "@types/node": "^26.6.5",
+    "@vitest/coverage-v8": "^5.0.5",
+    "fake-indexeddb": "^6.2.5",
+    "jsdom": "^30.1.2",
+    "oxlint": "^1.87.0",
+    "prettier": "^3.9.10",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.5"
+  },
+  "dependencies": {
+    "@khmyznikov/pwa-install": "^0.6.4",
+    "@ranuts/converter": "workspace:*",
+    "@ranuts/shared": "workspace:*",
+    "ranui": "0.5.2",
+    "ranuts": "0.5.2"
+  }
+}

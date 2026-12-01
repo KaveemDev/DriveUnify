@@ -7,7 +7,8 @@ import { signInWithGoogle, signOutUser, onAuthStateChange, checkRedirectResult }
 import { createUserDocument, getConnectedAccounts, getLocalConnectedAccounts } from '../services/firebase/firestore';
 import { silentRefreshAccount } from '../services/google-drive/auth';
 import { silentRefreshDropboxAccount } from '../services/dropbox/auth';
-import { getAccountId } from '../utils/helpers';
+import { silentRefreshOneDriveAccount } from '../services/onedrive/auth';
+import { getAccountId, isOneDrive } from '../utils/helpers';
 
 /**
  * Global auth initialization hook — MUST ONLY BE RUN ONCE at the app root (App.jsx).
@@ -78,6 +79,7 @@ export const useAuthInit = (enabled = true) => {
               const refreshed = await Promise.allSettled(
                 accounts.map((account) => {
                   const isDbx = (account.provider || '').toLowerCase().includes('dropbox');
+                  if (isOneDrive(account)) return silentRefreshOneDriveAccount(account);
                   return isDbx ? silentRefreshDropboxAccount(account) : silentRefreshAccount(account);
                 })
               );

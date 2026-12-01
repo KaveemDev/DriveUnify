@@ -10,6 +10,7 @@ import { useDashboardUrl } from './shared';
 
 const LINKS = [
   ['Features', '#features'],
+  ['Office', '#office'],
   ['How it works', '#how'],
   ['Integrations', '#integrations'],
   ['Docs', '/docs'],

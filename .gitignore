@@ -8,3 +8,13 @@ functions/node_modules
 .vercel
 dist
 .next
+
+# DriveUnify Office
+dashboard/public/office-engine/
+office/node_modules/
+office/dist/
+office/public/sdkjs/
+office/public/web-apps/
+office/public/fonts/
+office/public/LICENSE
+office/public/NOTICE

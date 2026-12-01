@@ -6,7 +6,7 @@ import { Box, Typography, Avatar, Alert, ButtonBase, TextField } from '@mui/mate
 import { useDrive } from '../../hooks/useDrive';
 import { getAccountColor } from '../../config/constants';
 import { getInitials } from '../../utils/formatters';
-import { DropboxIcon, CloudProviderIcon } from '../common/ProviderBadge';
+import { DropboxIcon, OneDriveIcon, CloudProviderIcon } from '../common/ProviderBadge';
 import { getAccountId } from '../../utils/helpers';
 
 const GoogleIcon = () => (
@@ -19,7 +19,7 @@ const GoogleIcon = () => (
 );
 
 export const ConnectDriveModal = ({ open, onOpenChange }) => {
-  const [connectingProvider, setConnectingProvider] = useState(null); // 'google' | 'dropbox' | null
+  const [connectingProvider, setConnectingProvider] = useState(null); // 'google' | 'dropbox' | 'onedrive' | null
   const [error, setError] = useState(null);
   const [customDbxKey, setCustomDbxKey] = useState('');
   const [showDbxKeyInput, setShowDbxKeyInput] = useState(false);
@@ -60,12 +60,25 @@ export const ConnectDriveModal = ({ open, onOpenChange }) => {
     }
   };
 
+  const handleConnectOneDrive = async () => {
+    setError(null);
+    setConnectingProvider('onedrive');
+    try {
+      await connectNewAccount('onedrive');
+      onOpenChange(false);
+    } catch (err) {
+      if (!err.message?.includes('closed')) setError(err.message);
+    } finally {
+      setConnectingProvider(null);
+    }
+  };
+
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
       title="Connect Cloud Storage"
-      description="Link multiple Google Drive and Dropbox accounts to manage, browse, and transfer files across all of them in one place."
+      description="Link multiple Google Drive, Dropbox and OneDrive accounts to manage, browse, and transfer files across all of them in one place."
       size="sm"
     >
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.25 }}>
@@ -157,6 +170,50 @@ export const ConnectDriveModal = ({ open, onOpenChange }) => {
           )}
         </ButtonBase>
 
+        {/* Action 3: Connect OneDrive */}
+        <ButtonBase
+          onClick={handleConnectOneDrive}
+          disabled={connectingProvider !== null}
+          sx={{
+            py: 1.5,
+            px: 2.5,
+            borderRadius: 2.5,
+            border: 1,
+            borderColor: '#0078D4',
+            bgcolor: 'rgba(0, 120, 212, 0.08)',
+            color: 'text.primary',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 1.5,
+            fontWeight: 600,
+            fontSize: '0.88rem',
+            width: '100%',
+            transition: 'all 0.15s ease',
+            boxShadow: '0 2px 8px -2px rgba(0, 120, 212, 0.2)',
+            '&:hover': {
+              bgcolor: 'rgba(0, 120, 212, 0.16)',
+              borderColor: '#0078D4',
+            },
+            '&:disabled': {
+              opacity: 0.6,
+              cursor: 'not-allowed',
+            },
+          }}
+        >
+          {connectingProvider === 'onedrive' ? (
+            <>
+              <Loader2 size={18} className="animate-spin text-blue-400" />
+              <span>Connecting OneDrive…</span>
+            </>
+          ) : (
+            <>
+              <OneDriveIcon size={19} />
+              <span>Connect with OneDrive</span>
+            </>
+          )}
+        </ButtonBase>
+
         {/* Custom Dropbox Key Toggle / Input */}
         <Box sx={{ mt: -0.5 }}>
           <Box
@@ -204,7 +261,7 @@ export const ConnectDriveModal = ({ open, onOpenChange }) => {
 
         <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider' }}>
           <Typography variant="caption" color="text.secondary" align="center" display="block" sx={{ lineHeight: 1.45 }}>
-            DriveUnify connects securely via official Google Drive and Dropbox APIs. Your file contents stream directly between verified servers and are never stored on intermediary servers.
+            DriveUnify connects securely via official Google Drive, Dropbox and Microsoft Graph APIs. Your file contents stream directly between verified servers and are never stored on intermediary servers.
           </Typography>
         </Box>
 

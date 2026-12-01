@@ -15,7 +15,7 @@ export const FileRow = ({
   onFileDetails,
 }) => {
   const isDir = isFolder(file);
-  const driveLabel = `${file.provider === 'dropbox' ? 'Dropbox' : 'Drive'} · ${file.accountEmail || ''}`;
+  const driveLabel = `${{ dropbox: 'Dropbox', onedrive: 'OneDrive' }[file.provider] || 'Drive'} · ${file.accountEmail || ''}`;
 
   return (
     <div

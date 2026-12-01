@@ -2,7 +2,7 @@ import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { FileRow } from './FileRow';
 import { toggleFileSelection, selectAll, clearSelection } from '../../store/slices/driveSlice';
-import { downloadFile, findAccountForFile } from '../../utils/helpers';
+import { downloadFile, findAccountForFile, getFileContentUrl } from '../../utils/helpers';
 import { FilesEmptyState } from './FilesEmptyState';
 
 export const FileList = ({
@@ -67,7 +67,7 @@ export const FileList = ({
               onDownload={(f) => {
                 const account = findAccountForFile(connectedAccounts, f);
                 if (account) {
-                  const url = `https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`;
+                  const url = getFileContentUrl(f);
                   downloadFile(url, f.name, account.accessToken);
                 }
               }}

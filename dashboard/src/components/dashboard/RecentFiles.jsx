@@ -7,7 +7,7 @@ import { isFolder } from '../../utils/helpers';
 const RecentCard = ({ file, onFileClick, onContextMenu }) => {
   const [imgError, setImgError] = useState(false);
   const showThumb = file.thumbnailLink && !imgError && (file.category === 'image' || file.category === 'video');
-  const driveName = file.provider === 'dropbox' ? 'Dropbox' : file.accountEmail?.split('@')[0];
+  const driveName = { dropbox: 'Dropbox', onedrive: 'OneDrive' }[file.provider] || file.accountEmail?.split('@')[0];
 
   return (
     <button

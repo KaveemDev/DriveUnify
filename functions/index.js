@@ -492,6 +492,143 @@ exports.revokeDropboxToken = onCall({ cors: ALLOWED_ORIGINS }, async (request) =
   return { success: true };
 });
 
+// ── OneDrive (Microsoft Graph) Token Lifecycle Functions ──────
+// Registered as a "Web" platform app, so codes are redeemed here with the client secret.
+const MS_TOKEN_URL = 'https://login.microsoftonline.com/common/oauth2/v2.0/token';
+const ONEDRIVE_SCOPES = 'offline_access Files.ReadWrite.All User.Read openid profile email';
+
+const onedriveTokenRef = (uid, emailId) => db.doc(`onedrive_tokens/${uid}/accounts/${emailId}`);
+const onedriveMetaRef = (uid, emailId) => accountMetaRef(uid, `onedrive_${emailId}`);
+
+const requestMicrosoftToken = async (params) => {
+  const res = await fetch(MS_TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: process.env.ONEDRIVE_CLIENT_ID,
+      client_secret: process.env.ONEDRIVE_CLIENT_SECRET,
+      scope: ONEDRIVE_SCOPES,
+      ...params,
+    }).toString(),
+  });
+  // Error bodies carry "invalid_grant" for revoked/expired refresh tokens; isInvalidGrantError reads it from the message.
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text().catch(() => '')}`);
+  return res.json();
+};
+
+/** 8. exchangeOneDriveCode — swap the auth code for tokens; refresh_token stays server-side. */
+exports.exchangeOneDriveCode = onCall({ cors: ALLOWED_ORIGINS }, async (request) => {
+  const uid = requireAuth(request);
+  const { code, redirectUri, codeVerifier } = request.data;
+  if (!code || !redirectUri) {
+    throw new HttpsError('invalid-argument', 'code and redirectUri are required.');
+  }
+  if (!process.env.ONEDRIVE_CLIENT_ID || !process.env.ONEDRIVE_CLIENT_SECRET) {
+    throw new HttpsError('failed-precondition', 'OneDrive is not configured on the server (ONEDRIVE_CLIENT_ID / ONEDRIVE_CLIENT_SECRET).');
+  }
+
+  let tokens;
+  try {
+    tokens = await requestMicrosoftToken({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: redirectUri,
+      ...(codeVerifier ? { code_verifier: codeVerifier } : {}),
+    });
+  } catch (err) {
+    console.error('[exchangeOneDriveCode] Token exchange failed:', err.message);
+    throw new HttpsError('internal', 'Failed to exchange authorization code with Microsoft.');
+  }
+
+  let profile;
+  try {
+    const res = await fetch('https://graph.microsoft.com/v1.0/me?$select=displayName,mail,userPrincipalName,id', {
+      headers: { Authorization: `Bearer ${tokens.access_token}` },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    profile = await res.json();
+  } catch (err) {
+    console.error('[exchangeOneDriveCode] Profile fetch failed:', err.message);
+    throw new HttpsError('internal', 'Failed to fetch Microsoft profile.');
+  }
+
+  // Personal accounts often have no `mail`; userPrincipalName is their sign-in email.
+  const email = profile.mail || profile.userPrincipalName;
+  const name = profile.displayName || email;
+  const emailId = sanitizeEmail(email);
+  const expiryDate = Date.now() + (tokens.expires_in || 3600) * 1000;
+
+  await onedriveTokenRef(uid, emailId).set({
+    email,
+    refreshToken: tokens.refresh_token,
+    microsoftId: profile.id,
+    invalid: false,
+    connectedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+
+  await onedriveMetaRef(uid, emailId).set({
+    email,
+    name,
+    picture: null,
+    provider: 'onedrive',
+    connectedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+
+  return { accessToken: tokens.access_token, expiryDate, email, name, picture: null, provider: 'onedrive' };
+});
+
+/** 9. refreshOneDriveToken — Microsoft rotates refresh tokens, so the new one is saved each time. */
+exports.refreshOneDriveToken = onCall({ cors: ALLOWED_ORIGINS }, async (request) => {
+  const uid = requireAuth(request);
+  const { email } = request.data;
+  if (!email) throw new HttpsError('invalid-argument', 'email is required.');
+
+  const emailId = sanitizeEmail(email);
+  const snap = await onedriveTokenRef(uid, emailId).get();
+  const refreshToken = snap.exists ? snap.data().refreshToken : null;
+  if (!refreshToken) {
+    throw new HttpsError('not-found', `No stored OneDrive token for ${email}. Please reconnect.`);
+  }
+
+  let tokens;
+  try {
+    tokens = await requestMicrosoftToken({ grant_type: 'refresh_token', refresh_token: refreshToken });
+  } catch (err) {
+    console.error(`[refreshOneDriveToken] Refresh failed for ${email}:`, err.message);
+    if (isInvalidGrantError(err) || err.message.includes('interaction_required')) {
+      await onedriveTokenRef(uid, emailId).update({ invalid: true }).catch(() => {});
+      throw new HttpsError('unauthenticated', `OneDrive token for ${email} is invalid or revoked. Please reconnect.`);
+    }
+    throw new HttpsError('unavailable', `Could not refresh OneDrive token for ${email}. Please try again.`);
+  }
+
+  await onedriveTokenRef(uid, emailId).update({
+    ...(tokens.refresh_token ? { refreshToken: tokens.refresh_token } : {}),
+    invalid: false,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+
+  return {
+    accessToken: tokens.access_token,
+    expiryDate: Date.now() + (tokens.expires_in || 3600) * 1000,
+    email,
+    provider: 'onedrive',
+  };
+});
+
+/** 10. revokeOneDriveToken — Microsoft has no per-token revoke endpoint, so forget the stored tokens. */
+exports.revokeOneDriveToken = onCall({ cors: ALLOWED_ORIGINS }, async (request) => {
+  const uid = requireAuth(request);
+  const { email } = request.data;
+  if (!email) throw new HttpsError('invalid-argument', 'email is required.');
+
+  const emailId = sanitizeEmail(email);
+  await onedriveTokenRef(uid, emailId).delete();
+  await onedriveMetaRef(uid, emailId).delete().catch(() => {});
+  return { success: true };
+});
 
 // ── 7. createSsoToken ─────────────────────────────────────────
 /**

@@ -12,6 +12,9 @@ const Support = lazy(() => import('../pages/Support'));
 const UnifiedStorage = lazy(() => import('../pages/UnifiedStorage'));
 const Transfer = lazy(() => import('../pages/Transfer'));
 const OAuthCallback = lazy(() => import('../pages/OAuthCallback'));
+const Office = lazy(() => import('../pages/Office'));
+const OfficeTools = lazy(() => import('../pages/OfficeTools'));
+const ToolWorkspace = lazy(() => import('../pages/OfficeTools/ToolWorkspacePage'));
 
 // ── Protected route ───────────────────────────────────────────
 const ProtectedRoute = ({ children }) => {
@@ -54,6 +57,16 @@ export const AppRoutes = () => (
         }
       />
       <Route path="/oauth/callback" element={<OAuthCallback />} />
+
+      {/* ── Public DriveUnify Office Routes (Guest + Signed-in) ── */}
+      <Route path="/office" element={<Office />} />
+      <Route path="/office/editor" element={<Office />} />
+      <Route path="/office/word" element={<Office />} />
+      <Route path="/office/excel" element={<Office />} />
+      <Route path="/office/powerpoint" element={<Office />} />
+      <Route path="/office/pdf" element={<Office />} />
+      <Route path="/office/tools" element={<OfficeTools />} />
+      <Route path="/office/tools/:toolId" element={<ToolWorkspace />} />
 
       {/* ── Protected Dashboard Routes ── */}
       <Route

@@ -19,6 +19,18 @@ import {
   refreshDropboxToken,
 } from '../services/dropbox/auth';
 import {
+  requestOneDriveAccess,
+  checkAndRefreshOneDriveToken,
+  revokeOneDriveAccess,
+  refreshOneDriveToken,
+} from '../services/onedrive/auth';
+import {
+  fetchAllOneDriveFilesForAccount,
+  fetchOneDriveFilesInFolder,
+  fetchOneDriveStorageInfo,
+} from '../services/onedrive/files';
+import { renameOneDriveItem, deleteOneDriveItem } from '../api/onedriveApi';
+import {
   fetchAllFilesForAccount as fetchAllDriveFiles,
   fetchFilesInFolder as fetchDriveFilesInFolder,
   fetchStorageInfo as fetchDriveStorageInfo,
@@ -42,11 +54,10 @@ import {
   removeConnectedAccount,
   updateAccountTokens,
 } from '../services/firebase/firestore';
-import { getAccountId, getFileAccountId, findAccountById, findAccountForFile } from '../utils/helpers';
+import {
+  getAccountId, getFileAccountId, findAccountById, findAccountForFile, isDropbox, isOneDrive, getProviderName,
+} from '../utils/helpers';
 import { queryClient } from '../config/queryClient';
-
-const isDropbox = (accountOrFile) =>
-  (accountOrFile?.provider || '').toLowerCase().includes('dropbox');
 
 const isUsable = (account) => !account.needsReconnect && !account.expired && !!account.accessToken;
 
@@ -68,10 +79,24 @@ export const upsertCachedFile = (file) =>
   patchFiles(file, (list) => [...list.filter(f => !sameFile(f, file)), file], { type: 'active' });
 
 const getAccountFiles = (account) =>
-  isDropbox(account) ? fetchAllDropboxFilesForAccount(account) : fetchAllDriveFiles(account);
+  isDropbox(account) ? fetchAllDropboxFilesForAccount(account)
+    : isOneDrive(account) ? fetchAllOneDriveFilesForAccount(account)
+      : fetchAllDriveFiles(account);
 
 const getAccountStorage = (account) =>
-  isDropbox(account) ? fetchDropboxStorageInfo(account) : fetchDriveStorageInfo(account);
+  isDropbox(account) ? fetchDropboxStorageInfo(account)
+    : isOneDrive(account) ? fetchOneDriveStorageInfo(account)
+      : fetchDriveStorageInfo(account);
+
+const getFolderFiles = (account, folder) =>
+  isDropbox(account) ? fetchDropboxFilesInFolder(account, folder.pathLower || folder.id)
+    : isOneDrive(account) ? fetchOneDriveFilesInFolder(account, folder.id)
+      : fetchDriveFilesInFolder(account, folder.id);
+
+const refreshTokenFor = (account) =>
+  isDropbox(account) ? refreshDropboxToken(account)
+    : isOneDrive(account) ? refreshOneDriveToken(account)
+      : refreshDriveToken(account);
 
 // ── Get fresh account with token check ───────────────────────
 const useFreshAccount = () => {
@@ -82,7 +107,9 @@ const useFreshAccount = () => {
     try {
       const refreshed = isDropbox(account)
         ? await checkAndRefreshDropboxToken(account)
-        : await checkAndRefreshToken(account);
+        : isOneDrive(account)
+          ? await checkAndRefreshOneDriveToken(account)
+          : await checkAndRefreshToken(account);
 
       if (!refreshed || refreshed.needsReconnect || refreshed.expired || !refreshed.accessToken) {
         dispatch(updateAccount({
@@ -142,10 +169,7 @@ export const useDriveFiles = () => {
       queryKey: filesKey(getAccountId(account), currentFolder ? (currentFolder.pathLower || currentFolder.id) : 'root'),
       queryFn: async () => {
         const fresh = requireToken(await getFreshAccount(account));
-        if (!currentFolder) return getAccountFiles(fresh);
-        return isDropbox(account)
-          ? fetchDropboxFilesInFolder(fresh, currentFolder.pathLower || currentFolder.id)
-          : fetchDriveFilesInFolder(fresh, currentFolder.id);
+        return currentFolder ? getFolderFiles(fresh, currentFolder) : getAccountFiles(fresh);
       },
     })),
     combine: (results) => ({
@@ -163,8 +187,7 @@ export const useFolderFiles = (account, folder) => {
     queryKey: filesKey(account ? getAccountId(account) : '', folderKey),
     queryFn: async () => {
       const fresh = requireToken(await getFreshAccount(account));
-      if (!folder) return getAccountFiles(fresh);
-      return isDropbox(account) ? fetchDropboxFilesInFolder(fresh, folderKey) : fetchDriveFilesInFolder(fresh, folder.id);
+      return folder ? getFolderFiles(fresh, folder) : getAccountFiles(fresh);
     },
     enabled: !!account && isUsable(account),
   });
@@ -172,7 +195,7 @@ export const useFolderFiles = (account, folder) => {
 
 // Every file the account owns, at any depth (Dropbox's listing is already recursive)
 const getAccountFilesDeep = async (account) => {
-  if (isDropbox(account)) return fetchAllDropboxFilesForAccount(account);
+  if (isDropbox(account) || isOneDrive(account)) return getAccountFiles(account);
   const all = [];
   let pageToken = null;
   do {
@@ -236,7 +259,7 @@ export const useDrive = () => {
   const { user } = useSelector(s => s.auth);
   const getFreshAccount = useFreshAccount();
 
-  // ── Connect a new account (Google Drive or Dropbox) ───────────
+  // ── Connect a new account (Google Drive, Dropbox or OneDrive) ──
   const connectNewAccount = useCallback(async (provider = 'google_drive', customAppKey = null) => {
     try {
       let oauthData;
@@ -244,6 +267,8 @@ export const useDrive = () => {
 
       if (isDbx) {
         oauthData = await requestDropboxAccess(customAppKey);
+      } else if (provider === 'onedrive') {
+        oauthData = await requestOneDriveAccess();
       } else {
         oauthData = await requestDriveAccess();
       }
@@ -256,7 +281,7 @@ export const useDrive = () => {
         refreshToken: oauthData.refreshToken || null,
         clientId: oauthData.clientId || customAppKey || null,
         expiryDate: oauthData.expiryDate,
-        provider: isDbx ? 'dropbox' : 'google_drive',
+        provider: oauthData.provider || provider,
         expired: false,
         needsReconnect: false,
       };
@@ -280,8 +305,7 @@ export const useDrive = () => {
         }
       }
 
-      const providerLabel = isDbx ? 'Dropbox' : 'Google Drive';
-      toast.success(`Connected ${providerLabel} (${oauthData.email})`);
+      toast.success(`Connected ${getProviderName(accountData.provider)} (${oauthData.email})`);
       dispatch(setConnectModalOpen(false));
 
       // useDriveFiles / useAccountsWithStorage start fetching once the account is in the store
@@ -310,6 +334,8 @@ export const useDrive = () => {
 
       if (isDropbox(account)) {
         await revokeDropboxAccess(email, account?.accessToken);
+      } else if (isOneDrive(account)) {
+        await revokeOneDriveAccess(email);
       } else {
         await revokeDriveAccess(email);
       }
@@ -343,7 +369,7 @@ export const useDrive = () => {
 
     try {
       // First try silent refresh via Cloud Function; on any failure fall through to the OAuth popup
-      const refreshed = await (isDbx ? refreshDropboxToken(account) : refreshDriveToken(account)).catch(() => null);
+      const refreshed = await refreshTokenFor(account).catch(() => null);
 
       if (refreshed && !refreshed.needsReconnect) {
         dispatch(updateAccount({
@@ -370,7 +396,9 @@ export const useDrive = () => {
 
       const oauthData = isDbx
         ? await requestDropboxAccess(keyToUse)
-        : await requestDriveAccess();
+        : isOneDrive(account)
+          ? await requestOneDriveAccess()
+          : await requestDriveAccess();
 
       if (oauthData.email !== email) {
         toast.error(`Please sign in with the same account (${email}) to reconnect`);
@@ -381,7 +409,7 @@ export const useDrive = () => {
         id: accountId,
         accessToken: oauthData.accessToken,
         refreshToken: oauthData.refreshToken || account.refreshToken || null,
-        clientId: oauthData.clientId || account.clientId || keyToUse || null,
+        clientId: oauthData.clientId || account.clientId || (isDbx ? keyToUse : null) || null,
         expiryDate: oauthData.expiryDate,
         needsReconnect: false,
         expired: false,
@@ -440,6 +468,8 @@ export const useDrive = () => {
         const parentPath = file.parents?.[0] || 'root';
         const targetPath = resolveDropboxPath(parentPath, newName);
         await renameDropboxItem(fresh.accessToken, file.pathLower || file.id, targetPath);
+      } else if (isOneDrive(file)) {
+        await renameOneDriveItem(fresh.accessToken, file.id, newName);
       } else {
         await renameFile(fresh.accessToken, file.id, newName, file.accountEmail);
       }
@@ -458,6 +488,10 @@ export const useDrive = () => {
       if (isDropbox(file)) {
         await deleteDropboxItem(fresh.accessToken, file.pathLower || file.id);
         return `"${file.name}" ${permanent ? 'permanently deleted' : 'deleted from Dropbox'}`;
+      }
+      if (isOneDrive(file)) {
+        await deleteOneDriveItem(fresh.accessToken, file.id);
+        return `"${file.name}" moved to the OneDrive recycle bin`;
       }
       if (permanent) {
         await permanentlyDeleteFile(fresh.accessToken, file.id, file.accountEmail);
@@ -481,7 +515,7 @@ export const useDrive = () => {
   const starMutation = useMutation({
     mutationFn: async ({ file, starred }) => {
       const fresh = await withAccount(file);
-      if (!isDropbox(file)) await starFile(fresh.accessToken, file.id, starred, file.accountEmail);
+      if (!isDropbox(file) && !isOneDrive(file)) await starFile(fresh.accessToken, file.id, starred, file.accountEmail);
     },
     onMutate: ({ file, starred }) => updateCachedFile(file, { starred }),
     onError: (_err, { file }) => updateCachedFile(file, { starred: file.starred }),
@@ -490,8 +524,9 @@ export const useDrive = () => {
   const restoreMutation = useMutation({
     mutationFn: async ({ file }) => {
       const fresh = await withAccount(file);
-      if (!isDropbox(file)) await restoreFile(fresh.accessToken, file.id, file.accountEmail);
-      return !isDropbox(file);
+      const isDrive = !isDropbox(file) && !isOneDrive(file);
+      if (isDrive) await restoreFile(fresh.accessToken, file.id, file.accountEmail);
+      return isDrive;
     },
     onMutate: ({ file }) => updateCachedFile(file, { trashed: false }),
     onSuccess: (restored, { file }) => restored && toast.success(`Restored "${file.name}"`),

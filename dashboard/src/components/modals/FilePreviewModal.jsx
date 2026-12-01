@@ -11,15 +11,20 @@ import {
   VolumeX,
   Maximize2,
   RotateCcw,
+  FileSpreadsheet,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { isOfficeSupportedFile } from '../../utils/officeFiles';
 import { FileIcon } from '../explorer/FileIcon';
 import { formatFileSize, formatDateTime, getMimeLabel } from '../../utils/formatters';
 import { openInGoogleDrive, isPreviewableImage, isPreviewableVideo, isGoogleAppsFile, findAccountForFile } from '../../utils/helpers';
 import { getDropboxTemporaryLink } from '../../api/dropboxApi';
+import { getOneDriveDownloadUrl } from '../../api/onedriveApi';
 import { useSelector } from 'react-redux';
 import { useQuery } from '@tanstack/react-query';
 
 export const FilePreviewModal = ({ file, files, onClose, onNavigate }) => {
+  const navigate = useNavigate();
   const { connectedAccounts } = useSelector((s) => s.drive);
 
   const currentIndex = files?.findIndex((f) => f.id === file?.id && f.accountEmail === file?.accountEmail && f.provider === file?.provider) ?? -1;
@@ -61,23 +66,28 @@ export const FilePreviewModal = ({ file, files, onClose, onNavigate }) => {
   const canPreviewImage = isPreviewableImage(file?.mimeType);
   const canPreviewVideo = isPreviewableVideo(file?.mimeType);
   const isGApp = isGoogleAppsFile(file?.mimeType);
+  const isOfficeDoc = isOfficeSupportedFile(file);
   const previewUrl = file?.webViewLink;
 
-  // Temporary links expire after 4 hours
+  // Dropbox and OneDrive hand out temporary pre-authenticated links (Dropbox: 4h, OneDrive: ~1h)
+  const isLinkProvider = file?.provider === 'dropbox' || file?.provider === 'onedrive';
+  const getTempLink = () => (file.provider === 'onedrive'
+    ? getOneDriveDownloadUrl(account.accessToken, file.id)
+    : getDropboxTemporaryLink(account.accessToken, file.pathLower || file.id));
   const { data: dbxMediaUrl } = useQuery({
-    queryKey: ['dropboxLink', file?.accountEmail, file?.pathLower || file?.id],
-    queryFn: () => getDropboxTemporaryLink(account.accessToken, file.pathLower || file.id),
-    enabled: file?.provider === 'dropbox' && !!account?.accessToken && (canPreviewImage || canPreviewVideo),
-    staleTime: 3 * 60 * 60 * 1000,
+    queryKey: ['tempLink', file?.provider, file?.accountEmail, file?.pathLower || file?.id],
+    queryFn: getTempLink,
+    enabled: isLinkProvider && !!account?.accessToken && (canPreviewImage || canPreviewVideo),
+    staleTime: (file?.provider === 'onedrive' ? 30 : 3 * 60) * 60 * 1000,
   });
 
   if (!file) return null;
 
   const handleDownload = async () => {
     if (!account) return;
-    if (file.provider === 'dropbox') {
+    if (isLinkProvider) {
       try {
-        const link = await getDropboxTemporaryLink(account.accessToken, file.pathLower || file.id);
+        const link = await getTempLink();
         if (link) {
           const a = document.createElement('a');
           a.href = link;
@@ -217,6 +227,31 @@ export const FilePreviewModal = ({ file, files, onClose, onNavigate }) => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            {isOfficeDoc && (
+              <button
+                onClick={() => {
+                  onClose?.();
+                  navigate('/office/editor', { state: { driveFile: file } });
+                }}
+                title="Open in DriveUnify Office"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '5px 10px',
+                  borderRadius: 6,
+                  border: 'none',
+                  background: '#4f46e5',
+                  color: '#ffffff',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <FileSpreadsheet size={13} />
+                <span className="hidden sm:inline">Open in DriveUnify Office</span>
+              </button>
+            )}
             {!isGApp && (
               <button
                 onClick={handleDownload}
@@ -297,7 +332,7 @@ export const FilePreviewModal = ({ file, files, onClose, onNavigate }) => {
         >
           {canPreviewImage ? (
             <img
-              src={file.provider === 'dropbox' ? (dbxMediaUrl || file.thumbnailLink || '') : `https://lh3.googleusercontent.com/d/${file.id}`}
+              src={isLinkProvider ? (dbxMediaUrl || file.thumbnailLink || '') : `https://lh3.googleusercontent.com/d/${file.id}`}
               alt={file.name}
               style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
               onError={(e) => {
@@ -320,7 +355,7 @@ export const FilePreviewModal = ({ file, files, onClose, onNavigate }) => {
             >
               <video
                 ref={videoRef}
-                src={file.provider === 'dropbox' ? (dbxMediaUrl || '') : `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`}
+                src={isLinkProvider ? (dbxMediaUrl || '') : `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`}
                 style={{
                   maxWidth: '100%',
                   maxHeight: 'calc(100% - 60px)',
