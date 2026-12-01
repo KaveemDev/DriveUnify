@@ -33,7 +33,7 @@ import { formatFileSize } from '../../utils/formatters';
 import { setConnectModalOpen } from '../../store/slices/uiSlice';
 import { setViewMode, setSortBy } from '../../store/slices/driveSlice';
 import { VIEW_MODES, SORT_OPTIONS } from '../../config/constants';
-import { GoogleDriveIcon, OneDriveIcon, DropboxIcon } from '../../components/common/ProviderBadge';
+import { GoogleDriveIcon } from '../../components/common/ProviderBadge';
 import { getAccountId } from '../../utils/helpers';
 
 /* ── Section Wrapper ── */
@@ -753,44 +753,6 @@ const Settings = () => {
                     </div>
                   )}
 
-                  {/* Future Integrations Roadmap Notice */}
-                  <div
-                    style={{
-                      marginTop: 14,
-                      padding: '12px 14px',
-                      borderRadius: 8,
-                      border: '1px dashed var(--color-border)',
-                      background: 'var(--color-bg-base)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      fontSize: '0.74rem',
-                      color: 'var(--color-text-muted)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ display: 'flex', gap: 6, opacity: 0.5 }}>
-                        <OneDriveIcon size={16} />
-                        <DropboxIcon size={16} />
-                      </div>
-                      <span>
-                        Microsoft OneDrive & Dropbox connectors are scheduled for release in{' '}
-                        <strong>v2.1</strong>.
-                      </span>
-                    </div>
-                    <span
-                      style={{
-                        fontSize: '0.65rem',
-                        padding: '2px 6px',
-                        borderRadius: 4,
-                        background: 'var(--color-bg-elevated)',
-                        color: 'var(--color-text-secondary)',
-                        fontWeight: 600,
-                      }}
-                    >
-                      Roadmap
-                    </span>
-                  </div>
                 </Section>
               )}
 

@@ -25,7 +25,7 @@ export const FileCard = ({
   const [imgError, setImgError] = useState(false);
   const isDir = isFolder(file);
   const hasThumbnail = file.thumbnailLink && !imgError && (file.category === 'image' || file.category === 'video');
-  const driveLabel = `${file.provider === 'dropbox' ? 'Dropbox' : 'Drive'} · ${file.accountEmail || ''}`;
+  const driveLabel = `${{ dropbox: 'Dropbox', onedrive: 'OneDrive' }[file.provider] || 'Drive'} · ${file.accountEmail || ''}`;
 
   const handleClick = (e) => {
     if (e.ctrlKey || e.metaKey) onSelect?.(file);

@@ -16,9 +16,10 @@ import toast from 'react-hot-toast';
 import { useMutation } from '@tanstack/react-query';
 import { createFolder } from '../../api/googleDriveApi';
 import { createDropboxFolder, resolveDropboxPath, normalizeDropboxFile } from '../../api/dropboxApi';
+import { createOneDriveFolder, normalizeOneDriveFile } from '../../api/onedriveApi';
 import { getAccountColor } from '../../config/constants';
 import { getInitials } from '../../utils/formatters';
-import { getAccountId, getFileAccountId, findAccountById } from '../../utils/helpers';
+import { getAccountId, getFileAccountId, findAccountById, isOneDrive } from '../../utils/helpers';
 
 export const CreateFolderModal = ({
   open,
@@ -40,6 +41,9 @@ export const CreateFolderModal = ({
         return normalizeDropboxFile(dbxMeta, account.email);
       }
       const parentId = currentFolder?.id || 'root';
+      if (isOneDrive(account)) {
+        return normalizeOneDriveFile(await createOneDriveFolder(account.accessToken, parentId, name), account.email);
+      }
       return createFolder(account.accessToken, name, parentId, account.email);
     },
     onSuccess: (created, { account, name }) => {

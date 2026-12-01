@@ -5,7 +5,7 @@ import { getAccountColor } from '../../config/constants';
 import { getAccountId } from '../../utils/helpers';
 import { getSpaceSuggestion, isAccountExpired } from '../../utils/storage';
 
-const providerLabel = (account) => (account.provider === 'dropbox' ? 'Dropbox' : 'Drive');
+const providerLabel = (account) => ({ dropbox: 'Dropbox', onedrive: 'OneDrive' }[account.provider] || 'Drive');
 export const StorageOverview = ({
   connectedAccounts = [],
   onConnectDrive,
@@ -27,7 +27,7 @@ export const StorageOverview = ({
         <div style={{ flex: '1 1 280px' }}>
           <h2 className="du-section-title">Connect your first drive</h2>
           <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
-            Add Google Drive or Dropbox to see all your storage in one place.
+            Add Google Drive, Dropbox or OneDrive to see all your storage in one place.
           </p>
         </div>
         <button className="du-btn du-btn-primary" onClick={onConnectDrive}>

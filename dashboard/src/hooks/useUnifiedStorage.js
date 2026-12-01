@@ -7,12 +7,15 @@ import { createEngine } from '../services/unified/engine';
 import { createFirestoreRepo } from '../services/unified/firestoreRepo';
 import { createDownloadSink } from '../services/unified/sinks';
 import { ERR, toUnifiedError } from '../services/unified/core';
+import { isOneDrive } from '../utils/helpers';
 
 const PROGRESS_UI_MS = 250; // UI throttle; durable progress is saved per chunk by the engine
 
 /** Glue between the Unified Storage engine and the dashboard (accounts, tokens, toasts, progress). */
 export const useUnifiedStorage = () => {
-  const { connectedAccounts, getFreshAccount } = useDrive();
+  const { connectedAccounts: allAccounts, getFreshAccount } = useDrive();
+  // shortcut: the split-storage engine has no OneDrive adapter yet (services/unified/providers.js); add one to include it.
+  const connectedAccounts = useMemo(() => allAccounts.filter((a) => !isOneDrive(a)), [allAccounts]);
   const { user } = useSelector((s) => s.auth);
   const accountsRef = useRef(connectedAccounts);
   const freshRef = useRef(getFreshAccount);

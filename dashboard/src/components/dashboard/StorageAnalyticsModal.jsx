@@ -6,12 +6,12 @@ import { Spinner } from '../common/Spinner';
 import { useAllAccountFiles, useAccountsWithStorage } from '../../hooks/useDrive';
 import { formatFileSize, formatRelativeDate, formatDateTime } from '../../utils/formatters';
 import { getAccountColor } from '../../config/constants';
-import { getAccountId, getFileAccountId } from '../../utils/helpers';
+import { getAccountId, getFileAccountId, getProviderName } from '../../utils/helpers';
 import { isAccountExpired } from '../../utils/storage';
 import { computeStorageStats, usageLevel } from '../../utils/storageStats';
 
 const REFRESH_MS = 60 * 1000;
-const providerLabel = (a) => (a.provider === 'dropbox' ? 'Dropbox' : 'Google Drive');
+const providerLabel = (a) => getProviderName(a.provider);
 const pct = (part, whole) => (whole > 0 ? (part / whole) * 100 : 0);
 const fmtPct = (v) => `${v < 10 && v > 0 ? v.toFixed(1) : Math.round(v)}%`;
 const size = (b) => (b > 0 ? formatFileSize(b) : '0 B');
