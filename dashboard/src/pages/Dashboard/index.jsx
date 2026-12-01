@@ -20,6 +20,7 @@ import { FileContextMenu } from '../../components/explorer/FileContextMenu';
 
 import { RenameModal } from '../../components/modals/RenameModal';
 import { FilePreviewModal } from '../../components/modals/FilePreviewModal';
+import { isOfficeSupportedFile } from '../../utils/officeFiles';
 import { CreateFolderModal } from '../../components/modals/CreateFolderModal';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { EmptyState } from '../../components/common/EmptyState';
@@ -36,7 +37,7 @@ import { useDrive, useDriveFiles, useAccountsWithStorage } from '../../hooks/use
 import { useUpload } from '../../hooks/useUpload';
 import { useAuth } from '../../hooks/useAuth';
 import { VIEW_MODES } from '../../config/constants';
-import { isFolder, downloadFile, getAccountId, getFileAccountId, findAccountForFile } from '../../utils/helpers';
+import { isFolder, downloadFile, getAccountId, getFileAccountId, findAccountForFile, getFileContentUrl, getProviderName } from '../../utils/helpers';
 
 /* ── Category Matcher Helper ── */
 const getFileCategory = (mimeType = '', category = '') => {
@@ -288,7 +289,7 @@ const Dashboard = () => {
   const handleDownload = (f) => {
     const account = findAccountForFile(connectedAccounts, f);
     if (!account) return;
-    const url = `https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`;
+    const url = getFileContentUrl(f);
     downloadFile(url, f.name, account.accessToken);
   };
 
@@ -481,7 +482,7 @@ const Dashboard = () => {
                   <AlertTriangle size={18} aria-hidden="true" style={{ color: 'var(--color-warning)', flexShrink: 0 }} />
                   <p style={{ margin: 0, flex: '1 1 320px', fontSize: '0.875rem', color: 'var(--color-text-primary)' }}>
                     <strong style={{ fontWeight: 600 }}>
-                      {[...new Set(expiredAccounts.map((a) => (a.provider === 'dropbox' ? 'Dropbox' : 'Google Drive')))].join(' & ')} needs you to sign in again.
+                      {[...new Set(expiredAccounts.map((a) => getProviderName(a.provider)))].join(' & ')} needs you to sign in again.
                     </strong>{' '}
                     <span style={{ color: 'var(--color-text-secondary)' }}>
                       Files from {expiredAccounts.map((a) => a.email).join(', ')} are hidden until it reconnects.
@@ -582,6 +583,7 @@ const Dashboard = () => {
           connectedAccounts={connectedAccounts}
           onSelectFile={(f) => {
             if (isFolder(f)) navigateToFolder(f, getFileAccountId(f));
+            else if (isOfficeSupportedFile(f)) navigate('/office/editor', { state: { driveFile: f } });
             else setPreviewFile(f);
           }}
           onUploadFiles={triggerFileUpload}
@@ -603,7 +605,10 @@ const Dashboard = () => {
           position={contextMenu.open ? { x: contextMenu.x, y: contextMenu.y } : null}
           open={contextMenu.open}
           onClose={closeContextMenu}
-          onPreview={(f) => setPreviewFile(f)}
+          onPreview={(f) => {
+            if (isOfficeSupportedFile(f)) navigate('/office/editor', { state: { driveFile: f } });
+            else setPreviewFile(f);
+          }}
           onDetails={(f) => setSelectedInspectorFile(f)}
           onRename={handleRename}
           onDelete={handleDelete}

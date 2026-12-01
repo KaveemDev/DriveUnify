@@ -1,0 +1,634 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import {
+  ArrowLeft,
+  ChevronDown,
+  CloudUpload,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  FolderOpen,
+  Loader2,
+  Plus,
+  Presentation,
+  FileType,
+  Sparkles,
+  Upload,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+import { useAuth } from '../../hooks/useAuth';
+import { useColorMode } from '../../theme';
+import { findAccountForFile } from '../../utils/helpers';
+import { LogoMark } from '../../components/common/LogoMark';
+import { OfficeEmbed } from '../../components/office/OfficeEmbed';
+import { GuestCloudBackupModal } from '../../components/office/GuestCloudBackupModal';
+import { downloadFileBuffer, saveFileBufferToDrive } from '../../services/officeFileService';
+import { consumeHandoffFile, subscribeLandingHandoff } from '../../services/officeHandoff';
+
+const DOC_TYPES = [
+  { key: 'docx', label: 'Word Document', short: 'Word', ext: 'docx', icon: FileText, color: '#3b82f6' },
+  { key: 'xlsx', label: 'Excel Spreadsheet', short: 'Excel', ext: 'xlsx', icon: FileSpreadsheet, color: '#10b981' },
+  { key: 'pptx', label: 'PowerPoint Deck', short: 'PowerPoint', ext: 'pptx', icon: Presentation, color: '#f59e0b' },
+  { key: 'pdf', label: 'PDF Document', short: 'PDF', ext: 'pdf', icon: FileType, color: '#ef4444' },
+];
+
+const ROUTE_TO_DOCTYPE = {
+  '/office/word': 'docx',
+  '/office/excel': 'xlsx',
+  '/office/powerpoint': 'pptx',
+  '/office/pdf': 'pdf',
+};
+
+export default function OfficePage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { user } = useAuth();
+  const { mode } = useColorMode();
+  const { connectedAccounts } = useSelector((s) => s.drive);
+
+  const embedRef = useRef(null);
+  const fileInputRef = useRef(null);
+
+  const [activeDriveFile, setActiveDriveFile] = useState(location.state?.driveFile || null);
+  const [docTitle, setDocTitle] = useState(location.state?.driveFile?.name || 'Untitled');
+  const [isDirty, setIsDirty] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [loadingCloudFile, setLoadingCloudFile] = useState(false);
+  const [savingCloud, setSavingCloud] = useState(false);
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [newMenuOpen, setNewMenuOpen] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+
+  const routeDocType = ROUTE_TO_DOCTYPE[location.pathname] || null;
+  const newParam = searchParams.get('new');
+  const srcParam = searchParams.get('src');
+  const nameParam = searchParams.get('name');
+  const handoffParam = searchParams.get('handoff');
+
+  const activeAccount = useMemo(
+    () => (activeDriveFile ? findAccountForFile(connectedAccounts, activeDriveFile) : null),
+    [connectedAccounts, activeDriveFile]
+  );
+
+  const openLocalFile = useCallback(async (file) => {
+    if (!file) return;
+    const buffer = await file.arrayBuffer();
+    setActiveDriveFile(null);
+    setDocTitle(file.name);
+    setIsDirty(false);
+    setEditorOpen(true);
+    setTimeout(() => {
+      embedRef.current?.loadFile({
+        buffer,
+        fileName: file.name,
+        mimeType: file.type || 'application/octet-stream',
+      });
+    }, 50);
+  }, []);
+
+  const createNewDoc = useCallback((docType) => {
+    const meta = DOC_TYPES.find((d) => d.key === docType) || DOC_TYPES[0];
+    const fileName = `Untitled.${meta.ext}`;
+    setActiveDriveFile(null);
+    setDocTitle(fileName);
+    setIsDirty(false);
+    setNewMenuOpen(false);
+    setEditorOpen(true);
+    setTimeout(() => {
+      embedRef.current?.createNew({ docType: meta.key, fileName });
+    }, 50);
+  }, []);
+
+  // Handle initial route / query / state / handoff loading
+  useEffect(() => {
+    let cancelled = false;
+
+    const init = async () => {
+      if (location.state?.driveFile) {
+        const driveFile = location.state.driveFile;
+        const account = findAccountForFile(connectedAccounts, driveFile);
+        if (!account) {
+          toast.error('Please connect the cloud account for this file first.');
+          return;
+        }
+        setLoadingCloudFile(true);
+        setEditorOpen(true);
+        setActiveDriveFile(driveFile);
+        setDocTitle(driveFile.name);
+        try {
+          const { buffer, fileName, mimeType } = await downloadFileBuffer(driveFile, account);
+          if (cancelled) return;
+          setDocTitle(fileName);
+          await embedRef.current?.loadFile({ buffer, fileName, mimeType });
+        } catch (err) {
+          if (!cancelled) toast.error(err.message || 'Failed to open cloud file');
+        } finally {
+          if (!cancelled) setLoadingCloudFile(false);
+        }
+        return;
+      }
+
+      if (handoffParam) {
+        const handoff = await consumeHandoffFile(handoffParam);
+        if (!cancelled && handoff) {
+          setActiveDriveFile(null);
+          setDocTitle(handoff.fileName);
+          setEditorOpen(true);
+          setTimeout(() => {
+            embedRef.current?.loadFile(handoff);
+          }, 50);
+        }
+        return;
+      }
+
+      if (srcParam) {
+        const fileName = nameParam || srcParam.split('/').pop()?.split('?')[0] || 'document.docx';
+        setActiveDriveFile(null);
+        setDocTitle(fileName);
+        setEditorOpen(true);
+        setTimeout(() => {
+          embedRef.current?.loadUrl({ url: srcParam, fileName });
+        }, 50);
+        return;
+      }
+
+      if (newParam) {
+        const normalized = newParam === '1' && routeDocType ? routeDocType : newParam;
+        createNewDoc(normalized);
+      }
+    };
+
+    init();
+    return () => {
+      cancelled = true;
+    };
+  }, [location.state, handoffParam, srcParam, nameParam, newParam, routeDocType, connectedAccounts, createNewDoc]);
+
+  // Listen for cross-origin landing page postMessage handoff
+  useEffect(() => {
+    return subscribeLandingHandoff(({ buffer, fileName, mimeType }) => {
+      setActiveDriveFile(null);
+      setDocTitle(fileName);
+      setEditorOpen(true);
+      setTimeout(() => {
+        embedRef.current?.loadFile({ buffer, fileName, mimeType });
+      }, 50);
+    });
+  }, []);
+
+  const handleDownloadLocal = async () => {
+    try {
+      const result = await embedRef.current?.requestSave();
+      if (!result?.buffer) return;
+      const blob = new Blob([result.buffer], { type: result.mimeType || 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = result.fileName || docTitle || 'document.docx';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`Downloaded ${a.download}`);
+    } catch (err) {
+      toast.error(err.message || 'Failed to export document');
+    }
+  };
+
+  const handleSaveToCloud = async () => {
+    if (!user) {
+      setBackupModalOpen(true);
+      return;
+    }
+    if (activeDriveFile && activeAccount) {
+      setSavingCloud(true);
+      try {
+        const result = await embedRef.current?.requestSave();
+        await saveFileBufferToDrive({
+          buffer: result.buffer,
+          fileName: result.fileName || docTitle,
+          mimeType: result.mimeType,
+          file: activeDriveFile,
+          account: activeAccount,
+        });
+        setIsDirty(false);
+        toast.success(`Saved ${docTitle} to ${activeAccount.provider}`);
+      } catch (err) {
+        toast.error(err.message || 'Failed to save to cloud');
+      } finally {
+        setSavingCloud(false);
+      }
+      return;
+    }
+    setBackupModalOpen(true);
+  };
+
+  const handleBackupToAccount = async (account) => {
+    setSavingCloud(true);
+    try {
+      const result = await embedRef.current?.requestSave();
+      await saveFileBufferToDrive({
+        buffer: result.buffer,
+        fileName: result.fileName || docTitle,
+        mimeType: result.mimeType,
+        file: null,
+        account,
+      });
+      setIsDirty(false);
+      setBackupModalOpen(false);
+      toast.success(`Backed up ${result.fileName || docTitle} to ${account.email}`);
+    } catch (err) {
+      toast.error(err.message || 'Cloud backup failed');
+    } finally {
+      setSavingCloud(false);
+    }
+  };
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100vh',
+        width: '100%',
+        background: 'var(--color-bg-base, #0b0f17)',
+        color: 'var(--color-text-primary, #f8fafc)',
+      }}
+    >
+      {/* ── Top Bar ── */}
+      <header
+        style={{
+          height: 52,
+          padding: '0 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottom: '1px solid var(--color-border, #1e293b)',
+          background: 'var(--color-bg-sidebar, #0f172a)',
+          flexShrink: 0,
+          gap: 12,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+          {user ? (
+            <button
+              onClick={() => navigate('/dashboard')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 10px',
+                borderRadius: 7,
+                border: '1px solid var(--color-border, #334155)',
+                background: 'transparent',
+                color: 'var(--color-text-secondary, #cbd5e1)',
+                fontSize: '0.8rem',
+                cursor: 'pointer',
+              }}
+            >
+              <ArrowLeft size={14} /> Dashboard
+            </button>
+          ) : (
+            <button
+              onClick={() => navigate('/login')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 10px',
+                borderRadius: 7,
+                border: '1px solid var(--color-border, #334155)',
+                background: 'transparent',
+                color: 'var(--color-text-secondary, #cbd5e1)',
+                fontSize: '0.8rem',
+                cursor: 'pointer',
+              }}
+            >
+              <Sparkles size={14} /> Explore DriveUnify
+            </button>
+          )}
+
+          <div
+            onClick={() => setEditorOpen(false)}
+            style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
+          >
+            <LogoMark size={24} />
+            <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>DriveUnify Office</span>
+          </div>
+
+          {editorOpen && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              <span style={{ color: 'var(--color-text-muted, #64748b)' }}>/</span>
+              <span
+                style={{
+                  fontSize: '0.85rem',
+                  fontWeight: 500,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: 260,
+                }}
+              >
+                {docTitle}
+              </span>
+              {isDirty && (
+                <span style={{ fontSize: '0.75rem', color: '#f59e0b', fontWeight: 500 }}>
+                  • Unsaved
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".docx,.doc,.odt,.rtf,.txt,.xlsx,.xls,.ods,.csv,.pptx,.ppt,.odp,.pdf"
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) openLocalFile(f);
+              e.target.value = '';
+            }}
+          />
+
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 11px',
+              borderRadius: 7,
+              border: '1px solid var(--color-border, #334155)',
+              background: 'transparent',
+              color: 'var(--color-text-primary, #f8fafc)',
+              fontSize: '0.8rem',
+              fontWeight: 500,
+              cursor: 'pointer',
+            }}
+          >
+            <FolderOpen size={14} /> Open File
+          </button>
+
+          <div style={{ position: 'relative' }}>
+            <button
+              onClick={() => setNewMenuOpen((o) => !o)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '6px 11px',
+                borderRadius: 7,
+                border: '1px solid var(--color-border, #334155)',
+                background: 'transparent',
+                color: 'var(--color-text-primary, #f8fafc)',
+                fontSize: '0.8rem',
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              <Plus size={14} /> New <ChevronDown size={13} />
+            </button>
+            {newMenuOpen && (
+              <div
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: '100%',
+                  marginTop: 6,
+                  width: 190,
+                  borderRadius: 9,
+                  background: 'var(--color-bg-elevated, #1e293b)',
+                  border: '1px solid var(--color-border, #334155)',
+                  boxShadow: '0 12px 24px rgba(0,0,0,0.35)',
+                  padding: 6,
+                  zIndex: 40,
+                }}
+              >
+                {DOC_TYPES.map((dt) => {
+                  const Icon = dt.icon;
+                  return (
+                    <button
+                      key={dt.key}
+                      onClick={() => createNewDoc(dt.key)}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        padding: '8px 10px',
+                        borderRadius: 6,
+                        border: 'none',
+                        background: 'transparent',
+                        color: 'var(--color-text-primary, #f8fafc)',
+                        fontSize: '0.82rem',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <Icon size={15} style={{ color: dt.color }} />
+                      {dt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {editorOpen && (
+            <>
+              <button
+                onClick={handleDownloadLocal}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '6px 11px',
+                  borderRadius: 7,
+                  border: '1px solid var(--color-border, #334155)',
+                  background: 'transparent',
+                  color: 'var(--color-text-primary, #f8fafc)',
+                  fontSize: '0.8rem',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                <Download size={14} /> Download
+              </button>
+
+              <button
+                onClick={handleSaveToCloud}
+                disabled={savingCloud}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '6px 12px',
+                  borderRadius: 7,
+                  border: 'none',
+                  background: '#4f46e5',
+                  color: '#fff',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  cursor: savingCloud ? 'wait' : 'pointer',
+                }}
+              >
+                {savingCloud ? <Loader2 size={14} className="animate-spin" /> : <CloudUpload size={14} />}
+                {activeDriveFile ? 'Save to Drive' : 'Save to Cloud'}
+              </button>
+            </>
+          )}
+        </div>
+      </header>
+
+      {/* ── Main Area ── */}
+      <main style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+        {editorOpen ? (
+          <>
+            {loadingCloudFile && (
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  zIndex: 20,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 10,
+                  background: 'rgba(11, 15, 23, 0.75)',
+                }}
+              >
+                <Loader2 size={22} className="animate-spin" />
+                <span>Downloading {docTitle} from cloud…</span>
+              </div>
+            )}
+            <OfficeEmbed
+              ref={embedRef}
+              theme={mode === 'dark' ? 'dark' : 'light'}
+              onDocumentLoaded={(info) => {
+                if (info?.fileName) setDocTitle(info.fileName);
+                setIsDirty(false);
+              }}
+              onDirtyChange={setIsDirty}
+              onError={(err) => toast.error(err.message)}
+            />
+          </>
+        ) : (
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragOver(false);
+              const f = e.dataTransfer.files?.[0];
+              if (f) openLocalFile(f);
+            }}
+            style={{
+              height: '100%',
+              overflowY: 'auto',
+              padding: '48px 24px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 32,
+            }}
+          >
+            <div style={{ textAlign: 'center', maxWidth: 560 }}>
+              <h1 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: 8 }}>
+                DriveUnify Office
+              </h1>
+              <p style={{ fontSize: '0.92rem', color: 'var(--color-text-muted, #94a3b8)' }}>
+                Create, edit, and convert Word, Excel, PowerPoint, and PDF files right in your browser — no sign-in required.
+              </p>
+            </div>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+                gap: 14,
+                width: '100%',
+                maxWidth: 760,
+              }}
+            >
+              {DOC_TYPES.map((dt) => {
+                const Icon = dt.icon;
+                const highlighted = routeDocType === dt.key;
+                return (
+                  <button
+                    key={dt.key}
+                    onClick={() => createNewDoc(dt.key)}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'flex-start',
+                      gap: 10,
+                      padding: 18,
+                      borderRadius: 12,
+                      border: highlighted
+                        ? `1px solid ${dt.color}`
+                        : '1px solid var(--color-border, #1e293b)',
+                      background: 'var(--color-bg-elevated, #111827)',
+                      color: 'var(--color-text-primary, #f8fafc)',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <Icon size={24} style={{ color: dt.color }} />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>New {dt.short}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted, #94a3b8)' }}>
+                        .{dt.ext}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              style={{
+                width: '100%',
+                maxWidth: 760,
+                padding: '36px 24px',
+                borderRadius: 14,
+                border: dragOver
+                  ? '2px dashed #6366f1'
+                  : '1px dashed var(--color-border, #334155)',
+                background: dragOver ? 'rgba(99, 102, 241, 0.08)' : 'var(--color-bg-sidebar, #0f172a)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 8,
+                cursor: 'pointer',
+              }}
+            >
+              <Upload size={24} style={{ color: '#818cf8' }} />
+              <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>
+                Drop a document here or click to open
+              </div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted, #94a3b8)' }}>
+                Supports .docx, .xlsx, .pptx, .pdf, .odt, .ods, .odp, .csv, .rtf, .txt
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <GuestCloudBackupModal
+        open={backupModalOpen}
+        onClose={() => setBackupModalOpen(false)}
+        fileName={docTitle}
+        onSelectAccount={handleBackupToAccount}
+        saving={savingCloud}
+      />
+    </div>
+  );
+}

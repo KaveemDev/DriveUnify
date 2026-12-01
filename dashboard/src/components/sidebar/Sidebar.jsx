@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   Home, Folder, Clock, Star, Users, Trash2,
   Plus, Settings, HelpCircle, ChevronLeft, Sun, Moon,
-  LogOut, Layers, ArrowLeftRight
+  LogOut, Layers, ArrowLeftRight, FileSpreadsheet
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { AccountItem } from './AccountItem';
@@ -38,6 +38,7 @@ export const Sidebar = ({ onSelectView }) => {
     { id: 'trash', label: 'Trash', icon: Trash2, to: '/dashboard' },
     { id: 'unified', label: 'Unified Storage', icon: Layers, to: '/unified' },
     { id: 'transfer', label: 'Transfer', icon: ArrowLeftRight, to: '/transfer' },
+    { id: 'office', label: 'DriveUnify Office', icon: FileSpreadsheet, to: '/office' },
   ];
 
   const handleNavClick = (itemId) => {
@@ -131,8 +132,8 @@ export const Sidebar = ({ onSelectView }) => {
       <div style={{ padding: '12px 10px 6px', display: 'flex', flexDirection: 'column', gap: 2, flexShrink: 0 }}>
         {navItems.map((item) => {
           const Icon = item.icon;
-          const isActive = item.to === '/unified'
-            ? location.pathname === '/unified'
+          const isActive = item.to !== '/dashboard'
+            ? location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
             : location.pathname === '/dashboard' && !selectedAccount && activeNav === item.id;
 
           return (
@@ -305,28 +306,40 @@ export const Sidebar = ({ onSelectView }) => {
           </span>
         </button>
 
-        <div
+        <button
+          onClick={() => dispatch(setConnectModalOpen(true))}
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            width: '100%',
             padding: '5px 8px',
             borderRadius: 6,
-            opacity: 0.45,
+            border: 'none',
+            background: 'transparent',
             fontSize: '0.75rem',
             color: 'var(--color-text-secondary)',
-            cursor: 'default',
+            cursor: 'pointer',
+            transition: 'background var(--transition-fast)',
           }}
-          title="OneDrive integration coming in v2.1"
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'var(--color-bg-overlay)';
+            e.currentTarget.style.color = 'var(--color-text-primary)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'transparent';
+            e.currentTarget.style.color = 'var(--color-text-secondary)';
+          }}
+          title="Connect a OneDrive account"
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <OneDriveIcon size={14} />
             <span>OneDrive</span>
           </div>
-          <span style={{ fontSize: '0.58rem', padding: '1px 4px', borderRadius: 3, background: 'var(--color-bg-elevated)', color: 'var(--color-text-muted)' }}>
-            Soon
+          <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: 3, background: 'rgba(0, 120, 212, 0.15)', color: '#0078D4', fontWeight: 600 }}>
+            Active
           </span>
-        </div>
+        </button>
       </div>
 
       {/* ── Bottom Section: Settings, Support, Profile ── */}
