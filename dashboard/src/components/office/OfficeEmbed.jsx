@@ -14,6 +14,7 @@ export const OfficeEmbed = forwardRef(
   ({ onReady, onDocumentLoaded, onDirtyChange, onError, theme = 'light' }, ref) => {
     const iframeRef = useRef(null);
     const [engineReady, setEngineReady] = useState(false);
+    const engineReadyRef = useRef(false);
     const pendingQueueRef = useRef([]);
     const pendingRequestsRef = useRef(new Map());
     const reqCounterRef = useRef(0);
@@ -41,13 +42,13 @@ export const OfficeEmbed = forwardRef(
 
     const sendOrQueue = useCallback(
       (message, transfer = []) => {
-        if (engineReady) {
+        if (engineReadyRef.current) {
           postToEngine(message, transfer);
         } else {
           pendingQueueRef.current.push({ message, transfer });
         }
       },
-      [engineReady, postToEngine]
+      [postToEngine]
     );
 
     useEffect(() => {
@@ -64,6 +65,7 @@ export const OfficeEmbed = forwardRef(
 
         switch (data.type) {
           case 'ENGINE_READY': {
+            engineReadyRef.current = true;
             setEngineReady(true);
             flushQueue();
             onReady?.();
@@ -112,7 +114,7 @@ export const OfficeEmbed = forwardRef(
     useImperativeHandle(
       ref,
       () => ({
-        isReady: () => engineReady,
+        isReady: () => engineReadyRef.current,
         loadFile: ({ buffer, fileName, mimeType, readOnly = false }) =>
           new Promise((resolve, reject) => {
             const requestId = nextRequestId();
@@ -153,7 +155,7 @@ export const OfficeEmbed = forwardRef(
             });
           }),
       }),
-      [engineReady, sendOrQueue]
+      [sendOrQueue]
     );
 
     return (

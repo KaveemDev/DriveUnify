@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   ArrowLeft,
   ChevronDown,
@@ -23,6 +23,8 @@ import { findAccountForFile } from '../../utils/helpers';
 import { LogoMark } from '../../components/common/LogoMark';
 import { OfficeEmbed } from '../../components/office/OfficeEmbed';
 import { GuestCloudBackupModal } from '../../components/office/GuestCloudBackupModal';
+import { ConnectDriveModal } from '../../components/modals/ConnectDriveModal';
+import { setConnectModalOpen } from '../../store/slices/uiSlice';
 import { downloadFileBuffer, saveFileBufferToDrive } from '../../services/officeFileService';
 import { consumeHandoffFile, subscribeLandingHandoff } from '../../services/officeHandoff';
 
@@ -43,10 +45,12 @@ const ROUTE_TO_DOCTYPE = {
 export default function OfficePage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { mode } = useColorMode();
   const { connectedAccounts } = useSelector((s) => s.drive);
+  const { connectModalOpen } = useSelector((s) => s.ui);
 
   const embedRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -629,6 +633,13 @@ export default function OfficePage() {
         onSelectAccount={handleBackupToAccount}
         saving={savingCloud}
       />
+
+      {user && (
+        <ConnectDriveModal
+          open={connectModalOpen}
+          onOpenChange={(v) => dispatch(setConnectModalOpen(v))}
+        />
+      )}
     </div>
   );
 }
