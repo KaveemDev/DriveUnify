@@ -1,11 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   ArrowLeft,
+  ArrowRight,
   ChevronDown,
-  CloudUpload,
-  Download,
   FileSpreadsheet,
   FileText,
   FolderOpen,
@@ -16,14 +15,21 @@ import {
   Sparkles,
   Upload,
   Play,
+  Wrench,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../hooks/useAuth';
 import { useColorMode } from '../../theme';
 import { findAccountForFile } from '../../utils/helpers';
-import { getOfficeDocType } from '../../utils/officeFiles';
+import {
+  getExportFormatsForFile,
+  getOfficeDocType,
+  getOfficeExtension,
+  replaceFileExtension,
+} from '../../utils/officeFiles';
 import { LogoMark } from '../../components/common/LogoMark';
 import { OfficeEmbed } from '../../components/office/OfficeEmbed';
+import { ExportFormatMenu } from '../../components/office/ExportFormatMenu';
 import { GuestCloudBackupModal } from '../../components/office/GuestCloudBackupModal';
 import { ConnectDriveModal } from '../../components/modals/ConnectDriveModal';
 import { setConnectModalOpen } from '../../store/slices/uiSlice';
@@ -62,13 +68,23 @@ export default function OfficePage() {
   const [isDirty, setIsDirty] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [loadingCloudFile, setLoadingCloudFile] = useState(false);
+  const [downloadingLocal, setDownloadingLocal] = useState(false);
+  const [downloadingExt, setDownloadingExt] = useState(null);
   const [savingCloud, setSavingCloud] = useState(false);
+  const [savingCloudExt, setSavingCloudExt] = useState(null);
+  const [pendingCloudTargetExt, setPendingCloudTargetExt] = useState(null);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [newMenuOpen, setNewMenuOpen] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [shellMode, setShellMode] = useState('simple');
   const [activeDocType, setActiveDocType] = useState(() =>
     location.state?.driveFile ? getOfficeDocType(location.state.driveFile) : null
+  );
+
+  const currentExt = useMemo(() => getOfficeExtension(docTitle), [docTitle]);
+  const exportFormats = useMemo(
+    () => getExportFormatsForFile(activeDocType || docTitle),
+    [activeDocType, docTitle]
   );
 
   const routeDocType = ROUTE_TO_DOCTYPE[location.pathname] || null;
@@ -202,69 +218,109 @@ export default function OfficePage() {
     });
   }, []);
 
-  const handleDownloadLocal = async () => {
+  const handleDownloadLocal = async (targetExt) => {
+    setDownloadingLocal(true);
+    setDownloadingExt(targetExt || currentExt || null);
     try {
-      const result = await embedRef.current?.requestSave();
+      const result = await embedRef.current?.requestSave(targetExt ? { targetExt } : {});
       if (!result?.buffer) return;
+      const fallbackName = targetExt
+        ? replaceFileExtension(docTitle || 'document', targetExt)
+        : docTitle || 'document.docx';
+      const downloadName = result.fileName || fallbackName;
       const blob = new Blob([result.buffer], { type: result.mimeType || 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = result.fileName || docTitle || 'document.docx';
+      a.download = downloadName;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success(`Downloaded ${a.download}`);
+      toast.success(`Downloaded ${downloadName}`);
     } catch (err) {
       toast.error(err.message || 'Failed to export document');
+    } finally {
+      setDownloadingLocal(false);
+      setDownloadingExt(null);
     }
   };
 
-  const handleSaveToCloud = async () => {
+  const handleSaveToCloud = async (targetExt) => {
     if (!user) {
+      setPendingCloudTargetExt(targetExt || null);
       setBackupModalOpen(true);
       return;
     }
     if (activeDriveFile && activeAccount) {
       setSavingCloud(true);
+      setSavingCloudExt(targetExt || currentExt || null);
       try {
-        const result = await embedRef.current?.requestSave();
+        const result = await embedRef.current?.requestSave(targetExt ? { targetExt } : {});
+        const fallbackName = targetExt
+          ? replaceFileExtension(docTitle || 'document', targetExt)
+          : docTitle || 'document.docx';
+        const finalFileName = result.fileName || fallbackName;
+        const isFormatExport = Boolean(
+          targetExt &&
+            getOfficeExtension(finalFileName) &&
+            getOfficeExtension(activeDriveFile) &&
+            getOfficeExtension(finalFileName) !== getOfficeExtension(activeDriveFile)
+        );
         await saveFileBufferToDrive({
           buffer: result.buffer,
-          fileName: result.fileName || docTitle,
+          fileName: finalFileName,
           mimeType: result.mimeType,
           file: activeDriveFile,
           account: activeAccount,
         });
-        setIsDirty(false);
-        toast.success(`Saved ${docTitle} to ${activeAccount.provider}`);
+        if (!isFormatExport) {
+          setIsDirty(false);
+        }
+        toast.success(
+          isFormatExport
+            ? `Saved new copy ${finalFileName} to ${activeAccount.provider}`
+            : `Saved ${finalFileName} to ${activeAccount.provider}`
+        );
       } catch (err) {
         toast.error(err.message || 'Failed to save to cloud');
       } finally {
         setSavingCloud(false);
+        setSavingCloudExt(null);
       }
       return;
     }
+    setPendingCloudTargetExt(targetExt || null);
     setBackupModalOpen(true);
   };
 
   const handleBackupToAccount = async (account) => {
     setSavingCloud(true);
+    setSavingCloudExt(pendingCloudTargetExt || currentExt || null);
     try {
-      const result = await embedRef.current?.requestSave();
+      const result = await embedRef.current?.requestSave(
+        pendingCloudTargetExt ? { targetExt: pendingCloudTargetExt } : {}
+      );
+      const fallbackName = pendingCloudTargetExt
+        ? replaceFileExtension(docTitle || 'document', pendingCloudTargetExt)
+        : docTitle || 'document.docx';
+      const finalFileName = result.fileName || fallbackName;
       await saveFileBufferToDrive({
         buffer: result.buffer,
-        fileName: result.fileName || docTitle,
+        fileName: finalFileName,
         mimeType: result.mimeType,
         file: null,
         account,
       });
-      setIsDirty(false);
+      if (!pendingCloudTargetExt) {
+        setIsDirty(false);
+      }
+      setPendingCloudTargetExt(null);
       setBackupModalOpen(false);
-      toast.success(`Backed up ${result.fileName || docTitle} to ${account.email}`);
+      toast.success(`Backed up ${finalFileName} to ${account.email}`);
     } catch (err) {
       toast.error(err.message || 'Cloud backup failed');
     } finally {
       setSavingCloud(false);
+      setSavingCloudExt(null);
     }
   };
 
@@ -368,7 +424,7 @@ export default function OfficePage() {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".docx,.doc,.odt,.rtf,.txt,.xlsx,.xls,.ods,.csv,.pptx,.ppt,.odp,.pdf"
+            accept=".docx,.doc,.dotx,.docm,.odt,.rtf,.txt,.xlsx,.xls,.xltx,.xlsm,.ods,.csv,.pptx,.ppt,.potx,.ppsx,.pptm,.odp,.pdf"
             style={{ display: 'none' }}
             onChange={(e) => {
               const f = e.target.files?.[0];
@@ -376,6 +432,25 @@ export default function OfficePage() {
               e.target.value = '';
             }}
           />
+
+          <button
+            onClick={() => navigate('/office/tools')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 11px',
+              borderRadius: 7,
+              border: '1px solid var(--color-border, #334155)',
+              background: 'transparent',
+              color: 'var(--color-text-primary, #f8fafc)',
+              fontSize: '0.8rem',
+              fontWeight: 500,
+              cursor: 'pointer',
+            }}
+          >
+            <Wrench size={14} /> Tools
+          </button>
 
           <button
             onClick={() => fileInputRef.current?.click()}
@@ -518,45 +593,27 @@ export default function OfficePage() {
                 </button>
               )}
 
-              <button
-                onClick={handleDownloadLocal}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '6px 11px',
-                  borderRadius: 7,
-                  border: '1px solid var(--color-border, #334155)',
-                  background: 'transparent',
-                  color: 'var(--color-text-primary, #f8fafc)',
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
-              >
-                <Download size={14} /> Download
-              </button>
+              <ExportFormatMenu
+                variant="download"
+                primaryLabel="Download"
+                menuTitle="Download as…"
+                formats={exportFormats}
+                currentExt={currentExt}
+                loading={downloadingLocal}
+                loadingExt={downloadingExt}
+                onSelectFormat={handleDownloadLocal}
+              />
 
-              <button
-                onClick={handleSaveToCloud}
-                disabled={savingCloud}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '6px 12px',
-                  borderRadius: 7,
-                  border: 'none',
-                  background: '#4f46e5',
-                  color: '#fff',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  cursor: savingCloud ? 'wait' : 'pointer',
-                }}
-              >
-                {savingCloud ? <Loader2 size={14} className="animate-spin" /> : <CloudUpload size={14} />}
-                {activeDriveFile ? 'Save to Drive' : 'Save to Cloud'}
-              </button>
+              <ExportFormatMenu
+                variant="cloud"
+                primaryLabel={activeDriveFile ? 'Save to Drive' : 'Save to Cloud'}
+                menuTitle={activeDriveFile ? 'Save to Drive as…' : 'Save to Cloud as…'}
+                formats={exportFormats}
+                currentExt={currentExt}
+                loading={savingCloud}
+                loadingExt={savingCloudExt}
+                onSelectFormat={handleSaveToCloud}
+              />
             </>
           )}
         </div>
@@ -700,14 +757,66 @@ export default function OfficePage() {
                 Supports .docx, .xlsx, .pptx, .pdf, .odt, .ods, .odp, .csv, .rtf, .txt
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('/office/tools')}
+              style={{
+                width: '100%',
+                maxWidth: 760,
+                padding: '16px 20px',
+                borderRadius: 12,
+                border: '1px solid var(--color-border, #1e293b)',
+                background: 'var(--color-bg-elevated, #111827)',
+                color: 'var(--color-text-primary, #f8fafc)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 9,
+                    background: 'rgba(99, 102, 241, 0.14)',
+                    color: '#818cf8',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Wrench size={18} />
+                </div>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>
+                    Document &amp; PDF Tools
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--color-text-muted, #94a3b8)' }}>
+                    Merge, split, convert, compress, and transform files locally in your browser
+                  </div>
+                </div>
+              </div>
+              <ArrowRight size={16} style={{ color: 'var(--color-text-muted, #94a3b8)', flexShrink: 0 }} />
+            </button>
           </div>
         )}
       </main>
 
       <GuestCloudBackupModal
         open={backupModalOpen}
-        onClose={() => setBackupModalOpen(false)}
-        fileName={docTitle}
+        onClose={() => {
+          setBackupModalOpen(false);
+          setPendingCloudTargetExt(null);
+        }}
+        fileName={
+          pendingCloudTargetExt ? replaceFileExtension(docTitle, pendingCloudTargetExt) : docTitle
+        }
         onSelectAccount={handleBackupToAccount}
         saving={savingCloud}
       />

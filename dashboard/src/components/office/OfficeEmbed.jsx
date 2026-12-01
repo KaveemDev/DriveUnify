@@ -1,4 +1,4 @@
-import React, {
+import {
   forwardRef,
   useCallback,
   useEffect,
@@ -160,13 +160,15 @@ export const OfficeEmbed = forwardRef(
             type: 'START_PRESENT',
           });
         },
-        requestSave: () =>
+        requestSave: (options = {}) =>
           new Promise((resolve, reject) => {
             const requestId = nextRequestId();
+            const targetExt = options?.targetExt;
             pendingRequestsRef.current.set(requestId, { resolve, reject });
             sendOrQueue({
               type: 'REQUEST_SAVE',
               requestId,
+              ...(targetExt ? { payload: { targetExt } } : {}),
             });
           }),
       }),

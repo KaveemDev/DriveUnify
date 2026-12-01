@@ -57,11 +57,13 @@ export const saveFileBufferToDrive = async ({ buffer, fileName, mimeType, file, 
 
   const provider = account?.provider || file?.provider || 'google';
   const ext = getOfficeExtension(fileName);
+  const originalExt = file ? getOfficeExtension(file) : '';
+  const isFormatChange = Boolean(file && originalExt && ext && originalExt !== ext);
   const resolvedMime = mimeType || MIME_BY_EXT[ext] || 'application/octet-stream';
   const isGoogleApp = Boolean(file?.mimeType && getGoogleExportConfig(file.mimeType));
 
-  // Update existing Google Drive binary file in-place
-  if (file?.id && provider === 'google' && !isGoogleApp) {
+  // Update existing Google Drive binary file in-place (only when saving in the same format)
+  if (file?.id && provider === 'google' && !isGoogleApp && !isFormatChange) {
     const res = await fetch(
       `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(file.id)}?uploadType=media`,
       {
@@ -81,7 +83,15 @@ export const saveFileBufferToDrive = async ({ buffer, fileName, mimeType, file, 
   }
 
   if (provider === 'dropbox') {
-    const targetPath = file?.pathLower || `/${fileName}`;
+    const overwriteExisting = Boolean(file?.pathLower && !isFormatChange);
+    let targetPath = `/${fileName}`;
+    if (overwriteExisting) {
+      targetPath = file.pathLower;
+    } else if (file?.pathLower && isFormatChange) {
+      const lastSlash = file.pathLower.lastIndexOf('/');
+      const parentDir = lastSlash > 0 ? file.pathLower.slice(0, lastSlash) : '';
+      targetPath = `${parentDir}/${fileName}`;
+    }
     const res = await fetch('https://content.dropboxapi.com/2/files/upload', {
       method: 'POST',
       headers: {
@@ -89,8 +99,8 @@ export const saveFileBufferToDrive = async ({ buffer, fileName, mimeType, file, 
         'Content-Type': 'application/octet-stream',
         'Dropbox-API-Arg': JSON.stringify({
           path: targetPath,
-          mode: file?.pathLower ? 'overwrite' : 'add',
-          autorename: !file?.pathLower,
+          mode: overwriteExisting ? 'overwrite' : 'add',
+          autorename: !overwriteExisting,
           mute: false,
         }),
       },
@@ -104,9 +114,15 @@ export const saveFileBufferToDrive = async ({ buffer, fileName, mimeType, file, 
   }
 
   if (provider === 'onedrive') {
-    const targetUrl = file?.id
-      ? `https://graph.microsoft.com/v1.0/me/drive/items/${encodeURIComponent(file.id)}/content`
-      : `https://graph.microsoft.com/v1.0/me/drive/root:/${encodeURIComponent(fileName)}:/content`;
+    const overwriteExisting = Boolean(file?.id && !isFormatChange);
+    let targetUrl;
+    if (overwriteExisting) {
+      targetUrl = `https://graph.microsoft.com/v1.0/me/drive/items/${encodeURIComponent(file.id)}/content`;
+    } else if (isFormatChange && file?.parentReference?.id) {
+      targetUrl = `https://graph.microsoft.com/v1.0/me/drive/items/${encodeURIComponent(file.parentReference.id)}:/${encodeURIComponent(fileName)}:/content`;
+    } else {
+      targetUrl = `https://graph.microsoft.com/v1.0/me/drive/root:/${encodeURIComponent(fileName)}:/content`;
+    }
     const res = await fetch(targetUrl, {
       method: 'PUT',
       headers: {
@@ -124,7 +140,11 @@ export const saveFileBufferToDrive = async ({ buffer, fileName, mimeType, file, 
 
   // New upload to Google Drive via multipart
   const boundary = `driveunify_office_${Date.now()}`;
-  const metadata = JSON.stringify({ name: fileName, mimeType: resolvedMime });
+  const metadataObj = { name: fileName, mimeType: resolvedMime };
+  if (isFormatChange && Array.isArray(file?.parents) && file.parents.length > 0) {
+    metadataObj.parents = [file.parents[0]];
+  }
+  const metadata = JSON.stringify(metadataObj);
   const encoder = new TextEncoder();
   const part1 = encoder.encode(
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: ${resolvedMime}\r\n\r\n`
