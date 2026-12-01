@@ -65,8 +65,12 @@ const isShellKind = (type: string): type is ShellKind =>
 export function getEditorViewMode(documentType: string): ShellViewMode | null {
   if (!isShellKind(documentType)) return null;
   try {
-    const param = new URLSearchParams(location.search).get('ui');
+    const searchParams = new URLSearchParams(location.search);
+    const param = searchParams.get('ui');
     if (param) return param === 'classic' || param === 'advance' ? 'advance' : 'simple';
+    if (searchParams.get('embed') === 'driveunify' || window.parent !== window) {
+      return 'simple';
+    }
     const stored = localStorage.getItem('editor-ui');
     return stored === 'classic' || stored === 'advance' ? 'advance' : 'simple';
   } catch {
@@ -838,6 +842,14 @@ function setMode(target: ShellViewMode): void {
   }
   applyFrameMode();
   render();
+}
+
+export function setShellViewMode(mode: 'simple' | 'advanced'): void {
+  setMode(mode === 'advanced' ? 'advance' : 'simple');
+}
+
+export function startPresentation(): void {
+  startSlideShow();
 }
 
 function run(cmd: string): void {

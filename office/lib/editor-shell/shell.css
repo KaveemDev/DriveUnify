@@ -932,3 +932,7 @@ html.present-route .sh-rail,
 html.present-route .sh-side {
   display: none;
 }
+
+body.driveunify-embed .sh-bar {
+  display: none !important;
+}

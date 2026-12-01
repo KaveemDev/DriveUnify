@@ -2,6 +2,7 @@ import { getDocmentObj } from '@ranuts/shared/store';
 import { onCreateNew, openDocumentFromUrl, openLocalFile } from './document';
 import { requestSaveDocument, getSavedFileMimeType } from './onlyoffice-editor';
 import { onUnsavedChangesChange } from './unsaved-guard';
+import { setShellViewMode, startPresentation } from './editor-shell';
 import { hideControlPanel } from './ui';
 
 const CHANNEL = 'driveunify-office';
@@ -16,6 +17,7 @@ type IncomingMessage =
         fileName: string;
         mimeType?: string;
         readOnly?: boolean;
+        present?: boolean;
       };
     }
   | {
@@ -35,6 +37,7 @@ type IncomingMessage =
         url: string;
         fileName?: string;
         readOnly?: boolean;
+        present?: boolean;
       };
     }
   | {
@@ -49,6 +52,19 @@ type IncomingMessage =
       payload: {
         theme: 'light' | 'dark';
       };
+    }
+  | {
+      channel: typeof CHANNEL;
+      type: 'SET_SHELL_MODE';
+      requestId?: string;
+      payload: {
+        mode: 'simple' | 'advanced';
+      };
+    }
+  | {
+      channel: typeof CHANNEL;
+      type: 'START_PRESENT';
+      requestId?: string;
     };
 
 function postToParent(message: Record<string, unknown>, transfer?: Transferable[]): void {
@@ -105,7 +121,7 @@ export function initDriveUnifyBridge(): void {
     try {
       switch (data.type) {
         case 'LOAD_FILE': {
-          const { buffer, fileName, mimeType, readOnly } = data.payload;
+          const { buffer, fileName, mimeType, readOnly, present } = data.payload;
           const file = new File([buffer], fileName, {
             type: mimeType || 'application/octet-stream',
           });
@@ -120,6 +136,7 @@ export function initDriveUnifyBridge(): void {
               documentType: getDocumentType(fileType),
             },
           });
+          if (present) startPresentation();
           break;
         }
 
@@ -140,7 +157,7 @@ export function initDriveUnifyBridge(): void {
         }
 
         case 'LOAD_URL': {
-          const { url, fileName, readOnly } = data.payload;
+          const { url, fileName, readOnly, present } = data.payload;
           await openDocumentFromUrl(url, fileName, { readonly: Boolean(readOnly) });
           const resolvedName = fileName || url.split('/').pop()?.split('?')[0] || 'document.docx';
           const fileType = getFileExtension(resolvedName);
@@ -153,6 +170,7 @@ export function initDriveUnifyBridge(): void {
               documentType: getDocumentType(fileType),
             },
           });
+          if (present) startPresentation();
           break;
         }
 
@@ -186,6 +204,22 @@ export function initDriveUnifyBridge(): void {
           }
           document.documentElement.setAttribute('data-ran-theme', theme);
           document.documentElement.setAttribute('theme', theme);
+          break;
+        }
+
+        case 'SET_SHELL_MODE': {
+          const { mode } = data.payload;
+          setShellViewMode(mode);
+          postToParent({
+            type: 'SHELL_MODE_CHANGED',
+            requestId,
+            payload: { mode },
+          });
+          break;
+        }
+
+        case 'START_PRESENT': {
+          startPresentation();
           break;
         }
       }
