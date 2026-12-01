@@ -4,6 +4,7 @@ import { Hero } from '@/components/sections/Hero';
 import { Problem } from '@/components/sections/Problem';
 import { HowItWorks } from '@/components/sections/HowItWorks';
 import { FeatureShowcase } from '@/components/sections/FeatureShowcase';
+import { DriveUnifyOfficeSection } from '@/components/sections/DriveUnifyOfficeSection';
 import { UnifiedStorage } from '@/components/sections/UnifiedStorage';
 import { SplitStorage } from '@/components/sections/SplitStorage';
 import { Speed } from '@/components/sections/Speed';
@@ -22,6 +23,7 @@ export default function LandingPage() {
         <Problem />
         <HowItWorks />
         <FeatureShowcase />
+        <DriveUnifyOfficeSection />
         <UnifiedStorage />
         <SplitStorage />
         <Speed />
