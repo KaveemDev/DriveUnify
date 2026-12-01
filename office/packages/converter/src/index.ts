@@ -14,6 +14,7 @@ export {
   hasEditorBinSignature,
   isHtmlDocument,
   isZipContainer,
+  loadXlsxLibrary,
   saveFileToDisk,
   x2tInstantiateError,
   CANVAS_PDF_INPUT_FORMAT,
