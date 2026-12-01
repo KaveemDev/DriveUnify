@@ -15,11 +15,13 @@ import {
   FileType,
   Sparkles,
   Upload,
+  Play,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../hooks/useAuth';
 import { useColorMode } from '../../theme';
 import { findAccountForFile } from '../../utils/helpers';
+import { getOfficeDocType } from '../../utils/officeFiles';
 import { LogoMark } from '../../components/common/LogoMark';
 import { OfficeEmbed } from '../../components/office/OfficeEmbed';
 import { GuestCloudBackupModal } from '../../components/office/GuestCloudBackupModal';
@@ -64,12 +66,18 @@ export default function OfficePage() {
   const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [newMenuOpen, setNewMenuOpen] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [shellMode, setShellMode] = useState('simple');
+  const [activeDocType, setActiveDocType] = useState(() =>
+    location.state?.driveFile ? getOfficeDocType(location.state.driveFile) : null
+  );
 
   const routeDocType = ROUTE_TO_DOCTYPE[location.pathname] || null;
   const newParam = searchParams.get('new');
   const srcParam = searchParams.get('src');
   const nameParam = searchParams.get('name');
   const handoffParam = searchParams.get('handoff');
+  const readOnlyParam = Boolean(location.state?.readOnly || searchParams.get('readonly') === '1');
+  const presentParam = Boolean(location.state?.present || searchParams.get('present') === '1');
 
   const activeAccount = useMemo(
     () => (activeDriveFile ? findAccountForFile(connectedAccounts, activeDriveFile) : null),
@@ -125,7 +133,14 @@ export default function OfficePage() {
           const { buffer, fileName, mimeType } = await downloadFileBuffer(driveFile, account);
           if (cancelled) return;
           setDocTitle(fileName);
-          await embedRef.current?.loadFile({ buffer, fileName, mimeType });
+          setActiveDocType(getOfficeDocType(fileName));
+          await embedRef.current?.loadFile({
+            buffer,
+            fileName,
+            mimeType,
+            readOnly: readOnlyParam,
+            present: presentParam,
+          });
         } catch (err) {
           if (!cancelled) toast.error(err.message || 'Failed to open cloud file');
         } finally {
@@ -153,7 +168,12 @@ export default function OfficePage() {
         setDocTitle(fileName);
         setEditorOpen(true);
         setTimeout(() => {
-          embedRef.current?.loadUrl({ url: srcParam, fileName });
+          embedRef.current?.loadUrl({
+            url: srcParam,
+            fileName,
+            readOnly: readOnlyParam,
+            present: presentParam,
+          });
         }, 50);
         return;
       }
@@ -168,7 +188,7 @@ export default function OfficePage() {
     return () => {
       cancelled = true;
     };
-  }, [location.state, handoffParam, srcParam, nameParam, newParam, routeDocType, connectedAccounts, createNewDoc]);
+  }, [location.state, handoffParam, srcParam, nameParam, newParam, routeDocType, readOnlyParam, presentParam, connectedAccounts, createNewDoc]);
 
   // Listen for cross-origin landing page postMessage handoff
   useEffect(() => {
@@ -259,18 +279,18 @@ export default function OfficePage() {
         color: 'var(--color-text-primary, #f8fafc)',
       }}
     >
-      {/* ── Top Bar ── */}
+      {/* ── Ultra-Compact Top Bar ── */}
       <header
         style={{
-          height: 52,
-          padding: '0 16px',
+          height: 40,
+          padding: '0 12px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           borderBottom: '1px solid var(--color-border, #1e293b)',
           background: 'var(--color-bg-sidebar, #0f172a)',
           flexShrink: 0,
-          gap: 12,
+          gap: 10,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
@@ -443,6 +463,61 @@ export default function OfficePage() {
 
           {editorOpen && (
             <>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: 2,
+                  borderRadius: 7,
+                  border: '1px solid var(--color-border, #334155)',
+                  background: 'var(--color-bg-base, #0b0f17)',
+                }}
+              >
+                {['simple', 'advanced'].map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => {
+                      setShellMode(m);
+                      embedRef.current?.setShellMode(m);
+                    }}
+                    style={{
+                      padding: '2px 8px',
+                      borderRadius: 5,
+                      border: 'none',
+                      background: shellMode === m ? '#4f46e5' : 'transparent',
+                      color: shellMode === m ? '#fff' : 'var(--color-text-muted, #94a3b8)',
+                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      textTransform: 'capitalize',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+
+              {(activeDocType === 'slide' || getOfficeDocType(docTitle) === 'slide') && (
+                <button
+                  onClick={() => embedRef.current?.startPresent()}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    padding: '4px 10px',
+                    borderRadius: 6,
+                    border: '1px solid rgba(245, 158, 11, 0.4)',
+                    background: 'rgba(245, 158, 11, 0.12)',
+                    color: '#fbbf24',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Play size={12} /> Present
+                </button>
+              )}
+
               <button
                 onClick={handleDownloadLocal}
                 style={{
@@ -513,9 +588,12 @@ export default function OfficePage() {
               theme={mode === 'dark' ? 'dark' : 'light'}
               onDocumentLoaded={(info) => {
                 if (info?.fileName) setDocTitle(info.fileName);
+                if (info?.documentType) setActiveDocType(info.documentType);
+                else if (info?.fileName) setActiveDocType(getOfficeDocType(info.fileName));
                 setIsDirty(false);
               }}
               onDirtyChange={setIsDirty}
+              onShellModeChange={(m) => setShellMode(m)}
               onError={(err) => toast.error(err.message)}
             />
           </>

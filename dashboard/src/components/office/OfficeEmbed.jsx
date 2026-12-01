@@ -11,7 +11,7 @@ import { Loader2 } from 'lucide-react';
 const CHANNEL = 'driveunify-office';
 
 export const OfficeEmbed = forwardRef(
-  ({ onReady, onDocumentLoaded, onDirtyChange, onError, theme = 'light' }, ref) => {
+  ({ onReady, onDocumentLoaded, onDirtyChange, onShellModeChange, onError, theme = 'light' }, ref) => {
     const iframeRef = useRef(null);
     const [engineReady, setEngineReady] = useState(false);
     const engineReadyRef = useRef(false);
@@ -84,6 +84,10 @@ export const OfficeEmbed = forwardRef(
             onDirtyChange?.(Boolean(data.payload?.dirty));
             break;
           }
+          case 'SHELL_MODE_CHANGED': {
+            if (data.payload?.mode) onShellModeChange?.(data.payload.mode);
+            break;
+          }
           case 'SAVE_RESULT': {
             const pending = data.requestId ? pendingRequestsRef.current.get(data.requestId) : null;
             if (pending) {
@@ -109,20 +113,20 @@ export const OfficeEmbed = forwardRef(
 
       window.addEventListener('message', handleMessage);
       return () => window.removeEventListener('message', handleMessage);
-    }, [flushQueue, onReady, onDocumentLoaded, onDirtyChange, onError]);
+    }, [flushQueue, onReady, onDocumentLoaded, onDirtyChange, onShellModeChange, onError]);
 
     useImperativeHandle(
       ref,
       () => ({
         isReady: () => engineReadyRef.current,
-        loadFile: ({ buffer, fileName, mimeType, readOnly = false }) =>
+        loadFile: ({ buffer, fileName, mimeType, readOnly = false, present = false }) =>
           new Promise((resolve, reject) => {
             const requestId = nextRequestId();
             pendingRequestsRef.current.set(requestId, { resolve, reject });
             sendOrQueue({
               type: 'LOAD_FILE',
               requestId,
-              payload: { buffer, fileName, mimeType, readOnly },
+              payload: { buffer, fileName, mimeType, readOnly, present },
             });
           }),
         createNew: ({ docType, fileName }) =>
@@ -135,16 +139,27 @@ export const OfficeEmbed = forwardRef(
               payload: { docType, fileName },
             });
           }),
-        loadUrl: ({ url, fileName, readOnly = false }) =>
+        loadUrl: ({ url, fileName, readOnly = false, present = false }) =>
           new Promise((resolve, reject) => {
             const requestId = nextRequestId();
             pendingRequestsRef.current.set(requestId, { resolve, reject });
             sendOrQueue({
               type: 'LOAD_URL',
               requestId,
-              payload: { url, fileName, readOnly },
+              payload: { url, fileName, readOnly, present },
             });
           }),
+        setShellMode: (mode) => {
+          sendOrQueue({
+            type: 'SET_SHELL_MODE',
+            payload: { mode },
+          });
+        },
+        startPresent: () => {
+          sendOrQueue({
+            type: 'START_PRESENT',
+          });
+        },
         requestSave: () =>
           new Promise((resolve, reject) => {
             const requestId = nextRequestId();

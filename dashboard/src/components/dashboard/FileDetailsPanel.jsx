@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Download, Link2, Pencil, Trash2, Star, ExternalLink, Folder } from 'lucide-react';
+import { X, Download, Link2, Pencil, Trash2, Star, ExternalLink, Folder, Eye, FileSpreadsheet, Play } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { isOfficeSupportedFile, getOfficeDocType } from '../../utils/officeFiles';
 import { FileIcon } from '../explorer/FileIcon';
 import { getAccountColor } from '../../config/constants';
 import { formatFileSize, formatRelativeDate, formatAbsoluteDate, getMimeLabel } from '../../utils/formatters';
-import { isFolder, copyToClipboard, openInGoogleDrive } from '../../utils/helpers';
+import { isFolder, copyToClipboard, openInGoogleDrive, getProviderName } from '../../utils/helpers';
 import toast from 'react-hot-toast';
 
 const tileStyle = {
@@ -35,6 +37,7 @@ export const FileDetailsPanel = ({
   onDelete,
   onToggleStar,
 }) => {
+  const navigate = useNavigate();
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose?.();
@@ -47,6 +50,8 @@ export const FileDetailsPanel = ({
 
   const isDir = isFolder(file);
   const isDropbox = file.provider === 'dropbox';
+  const isOneDrive = file.provider === 'onedrive';
+  const providerName = getProviderName(file.provider);
 
   return (
     <AnimatePresence>
@@ -108,7 +113,7 @@ export const FileDetailsPanel = ({
             <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8125rem', color: 'var(--color-text-secondary)', minWidth: 0 }}>
               <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, flexShrink: 0, background: getAccountColor(file) }} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {isDropbox ? 'Dropbox' : 'Google Drive'} · {file.accountEmail}
+                {providerName} · {file.accountEmail}
               </span>
             </div>
           </div>
@@ -147,26 +152,59 @@ export const FileDetailsPanel = ({
             {!isDir && <Property label="Size">{formatFileSize(file.size)}</Property>}
             <Property label="Modified">{formatRelativeDate(file.modifiedTime)}</Property>
             {file.createdTime && <Property label="Created">{formatAbsoluteDate(file.createdTime)}</Property>}
-            <Property label="Location">{file.parents?.[0] ? 'In a folder' : isDropbox ? 'Dropbox root' : 'My Drive'}</Property>
+            <Property label="Location">{file.parents?.[0] ? 'In a folder' : isDropbox ? 'Dropbox root' : isOneDrive ? 'OneDrive root' : 'My Drive'}</Property>
           </dl>
         </div>
 
-        <div style={{ padding: '16px 24px 20px', borderTop: '1px solid var(--color-border)', display: 'flex', gap: 8 }}>
-          {!isDropbox && (
-            <button className="du-btn du-btn-primary du-btn-lg" style={{ flex: 1 }} onClick={() => openInGoogleDrive(file)}>
-              <ExternalLink size={15} /> Open in Google Drive
-            </button>
+        <div style={{ padding: '16px 24px 20px', borderTop: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {isOfficeSupportedFile(file) && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                className="du-btn du-btn-primary du-btn-lg"
+                style={{ flex: 1 }}
+                onClick={() => navigate('/office/editor', { state: { driveFile: file, mode: 'edit', readOnly: false } })}
+              >
+                <FileSpreadsheet size={15} /> Edit in Office
+              </button>
+              <button
+                className="du-btn du-btn-lg"
+                style={{ flex: 1 }}
+                onClick={() => navigate('/office/editor', { state: { driveFile: file, mode: 'view', readOnly: true } })}
+              >
+                <Eye size={15} /> View in Office
+              </button>
+              {getOfficeDocType(file) === 'slide' && (
+                <button
+                  className="du-btn du-btn-lg"
+                  style={{ flex: '0 0 auto', color: '#f59e0b' }}
+                  onClick={() => navigate('/office/editor', { state: { driveFile: file, mode: 'present', present: true } })}
+                >
+                  <Play size={15} /> Present
+                </button>
+              )}
+            </div>
           )}
-          <button
-            className="du-btn du-btn-lg"
-            style={{ flex: isDropbox ? 1 : '0 0 auto', color: '#ef4444' }}
-            onClick={() => onDelete?.(file)}
-            aria-label="Move to trash"
-            title="Move to trash"
-          >
-            <Trash2 size={15} />
-            {isDropbox && 'Move to trash'}
-          </button>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {!isDropbox && (
+              <button
+                className={`du-btn ${isOfficeSupportedFile(file) ? '' : 'du-btn-primary'} du-btn-lg`}
+                style={{ flex: 1 }}
+                onClick={() => openInGoogleDrive(file)}
+              >
+                <ExternalLink size={15} /> Open in {providerName}
+              </button>
+            )}
+            <button
+              className="du-btn du-btn-lg"
+              style={{ flex: isDropbox ? 1 : '0 0 auto', color: '#ef4444' }}
+              onClick={() => onDelete?.(file)}
+              aria-label="Move to trash"
+              title="Move to trash"
+            >
+              <Trash2 size={15} />
+              {isDropbox && 'Move to trash'}
+            </button>
+          </div>
         </div>
       </motion.aside>
     </AnimatePresence>
