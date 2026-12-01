@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   Home, Folder, Clock, Star, Users, Trash2,
   Plus, Settings, HelpCircle, ChevronLeft, Sun, Moon,
-  LogOut, Layers, ArrowLeftRight, FileSpreadsheet
+  LogOut, Layers, ArrowLeftRight, FileSpreadsheet, Wrench
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { AccountItem } from './AccountItem';
@@ -39,6 +39,7 @@ export const Sidebar = ({ onSelectView }) => {
     { id: 'unified', label: 'Unified Storage', icon: Layers, to: '/unified' },
     { id: 'transfer', label: 'Transfer', icon: ArrowLeftRight, to: '/transfer' },
     { id: 'office', label: 'DriveUnify Office', icon: FileSpreadsheet, to: '/office' },
+    { id: 'office-tools', label: 'Document Tools', icon: Wrench, to: '/office/tools' },
   ];
 
   const handleNavClick = (itemId) => {
@@ -133,7 +134,9 @@ export const Sidebar = ({ onSelectView }) => {
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = item.to !== '/dashboard'
-            ? location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
+            ? item.to === '/office'
+              ? location.pathname === '/office' || (location.pathname.startsWith('/office/') && !location.pathname.startsWith('/office/tools'))
+              : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
             : location.pathname === '/dashboard' && !selectedAccount && activeNav === item.id;
 
           return (
