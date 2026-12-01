@@ -1,0 +1,3 @@
+# Cloudflare Pages: document routes serve the editor shell; the id stays in the URL.
+/:type/editor/:id /editor.html 200
+/:type/present/:id /editor.html 200

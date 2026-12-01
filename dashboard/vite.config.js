@@ -2,8 +2,25 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+const officeEnginePlugin = () => ({
+  name: 'office-engine-headers',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const pathname = (req.url || '/').split('?')[0];
+      if (pathname.startsWith('/office-engine/')) {
+        res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+        res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+        if (pathname === '/office-engine/sdkjs/common/wasm/x2t/x2t.wasm.br') {
+          res.setHeader('Content-Encoding', 'br');
+        }
+      }
+      next();
+    });
+  },
+});
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), officeEnginePlugin()],
   build: {
     sourcemap: false,
     rollupOptions: {
