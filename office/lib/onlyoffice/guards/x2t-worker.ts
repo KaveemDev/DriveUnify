@@ -44,7 +44,7 @@ import { waitForFontSystem, type FontSystemWindow } from '../font-system';
 /** How long an idle worker is kept before its heap is handed back. */
 const IDLE_TERMINATE_MS = 30_000;
 
-const WORKER_URL = '/sdkjs/common/wasm/x2t/x2t.worker.js';
+const WORKER_URL = `${(import.meta.env.BASE_URL || '/').replace(/\/?$/, '/')}sdkjs/common/wasm/x2t/x2t.worker.js`;
 
 /** Style suffixes the vendor's own fetchFonts uses, keyed by the info field. */
 const FONT_STYLE_SUFFIX: Record<string, string> = {

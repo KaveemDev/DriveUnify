@@ -444,7 +444,8 @@ export async function loadEditorApi(): Promise<void> {
 
     // Load editor API
     const script = document.createElement('script');
-    script.src = '/web-apps/apps/api/documents/api.js';
+    const baseUrl = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+    script.src = `${baseUrl}web-apps/apps/api/documents/api.js`;
     script.onload = () => resolve();
     script.onerror = (error) => {
       console.error('Failed to load OnlyOffice API:', error);

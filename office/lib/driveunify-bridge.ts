@@ -1,3 +1,4 @@
+import { getDocmentObj } from '@ranuts/shared/store';
 import { onCreateNew, openDocumentFromUrl, openLocalFile } from './document';
 import { requestSaveDocument, getSavedFileMimeType } from './onlyoffice-editor';
 import { onUnsavedChangesChange } from './unsaved-guard';
@@ -108,7 +109,7 @@ export function initDriveUnifyBridge(): void {
           const file = new File([buffer], fileName, {
             type: mimeType || 'application/octet-stream',
           });
-          await openLocalFile(file, { readOnly: Boolean(readOnly) });
+          await openLocalFile(file, { readonly: Boolean(readOnly) });
           const fileType = getFileExtension(fileName);
           postToParent({
             type: 'DOCUMENT_LOADED',
@@ -124,7 +125,7 @@ export function initDriveUnifyBridge(): void {
 
         case 'CREATE_NEW': {
           const { docType, fileName } = data.payload;
-          await onCreateNew(docType);
+          await onCreateNew(`.${docType}`);
           const resolvedName = fileName || `Untitled.${docType}`;
           postToParent({
             type: 'DOCUMENT_LOADED',
@@ -140,7 +141,7 @@ export function initDriveUnifyBridge(): void {
 
         case 'LOAD_URL': {
           const { url, fileName, readOnly } = data.payload;
-          await openDocumentFromUrl(url, { readOnly: Boolean(readOnly) });
+          await openDocumentFromUrl(url, fileName, { readonly: Boolean(readOnly) });
           const resolvedName = fileName || url.split('/').pop()?.split('?')[0] || 'document.docx';
           const fileType = getFileExtension(resolvedName);
           postToParent({
@@ -156,7 +157,9 @@ export function initDriveUnifyBridge(): void {
         }
 
         case 'REQUEST_SAVE': {
-          const savedFile = await requestSaveDocument();
+          const activeName = getDocmentObj()?.fileName || 'document.docx';
+          const targetExt = getFileExtension(activeName).toUpperCase();
+          const savedFile = await requestSaveDocument(targetExt);
           const buffer = await savedFile.arrayBuffer();
           const mimeType = savedFile.type || getSavedFileMimeType(savedFile.name);
           postToParent(

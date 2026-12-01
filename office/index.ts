@@ -21,7 +21,7 @@ import 'ranui/button';
 import 'ranui/card';
 import { hasUnsavedChanges, installUnsavedChangesGuard } from './lib/unsaved-guard';
 import { initDocumentHistory } from './lib/history';
-import { initDriveUnifyBridge } from './lib/driveunify-bridge';
+import { initDriveUnifyBridge, isDriveUnifyEmbed } from './lib/driveunify-bridge';
 import './styles/base.css';
 
 declare global {
@@ -134,7 +134,7 @@ const savedParam = (route && route.id !== NEW_DOC_ID ? route.id : params['saved'
 
 // If a document is about to load or be created, hide the landing hero
 // immediately to avoid a flash before the editor takes over.
-if (documentUrl || createNewOnLoad || openLocalOnLoad || savedParam) {
+if (documentUrl || createNewOnLoad || openLocalOnLoad || savedParam || isDriveUnifyEmbed()) {
   hideLanding();
 } else {
   // Bare /editor with nothing to open: the landing lives at / now.
