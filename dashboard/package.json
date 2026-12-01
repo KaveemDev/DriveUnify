@@ -25,9 +25,15 @@
     "axios": "^1.16.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.2.1",
+    "docx": "^9.16.2",
     "firebase": "^12.13.0",
     "framer-motion": "^12.40.0",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.16.0",
+    "mammoth": "^1.13.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "pptxgenjs": "^4.0.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-dropzone": "^15.0.0",
@@ -35,7 +41,9 @@
     "react-redux": "^9.3.0",
     "react-router-dom": "^7.15.1",
     "react-virtualized-auto-sizer": "^2.0.3",
-    "react-window": "^2.2.7"
+    "react-window": "^2.2.7",
+    "tesseract.js": "^7.0.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
