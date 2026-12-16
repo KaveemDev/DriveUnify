@@ -131,6 +131,19 @@ export const buildEmbedCode = (streamUrl, mimeType = 'video/mp4', { width = '100
 </div>`;
 };
 
+export const DEFAULT_STREAM_RESOLVER_BASE =
+  'https://us-central1-drivehub-dddd8.cloudfunctions.net/resolveStreamVideo';
+
+export const normalizeStreamUrl = (url, configuredBase) => {
+  if (!url) return url;
+  const base = (configuredBase || DEFAULT_STREAM_RESOLVER_BASE).replace(/\/+$/, '');
+  const prefix = 'https://stream.driveunify.com';
+  if (url.startsWith(`${prefix}/`) && base !== prefix) {
+    return `${base}${url.slice(prefix.length)}`;
+  }
+  return url;
+};
+
 export const formatStreamingError = (err) => {
   const code = err?.code || '';
   const msg = err?.message || 'An unexpected error occurred.';

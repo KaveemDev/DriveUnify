@@ -6,6 +6,7 @@ import {
   isSupportedVideoFile,
   buildEmbedCode,
   formatStreamingError,
+  normalizeStreamUrl,
 } from '../formats.js';
 
 describe('Video Streaming Formats & Embeds', () => {
@@ -70,6 +71,17 @@ describe('Video Streaming Formats & Embeds', () => {
     assert.match(
       formatStreamingError({ code: 'functions/resource-exhausted', message: '429' }),
       /rate limit/i
+    );
+  });
+
+  it('rewrites unconfigured stream.driveunify.com URLs to live resolver base', () => {
+    assert.equal(
+      normalizeStreamUrl('https://stream.driveunify.com/video/abc123'),
+      'https://us-central1-drivehub-dddd8.cloudfunctions.net/resolveStreamVideo/video/abc123'
+    );
+    assert.equal(
+      normalizeStreamUrl('https://stream.driveunify.com/video/abc123', 'https://stream.driveunify.com'),
+      'https://stream.driveunify.com/video/abc123'
     );
   });
 });

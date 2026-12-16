@@ -15,7 +15,7 @@ import {
   revokeStreamingLinkCall,
   uploadVideoToGoogleDrive,
 } from '../services/streaming/streamingService';
-import { formatStreamingError } from '../services/streaming/formats';
+import { formatStreamingError, normalizeStreamUrl } from '../services/streaming/formats';
 
 export const useVideoStreaming = () => {
   const { user } = useSelector((s) => s.auth);
@@ -50,7 +50,12 @@ export const useVideoStreaming = () => {
       setVideos(videoPage.items);
       setCursor(videoPage.nextCursor);
       setHasMore(videoPage.hasMore);
-      setLinks(userLinks);
+      setLinks(
+        userLinks.map((l) => ({
+          ...l,
+          publicUrl: normalizeStreamUrl(l.publicUrl, import.meta.env.VITE_STREAM_BASE_URL),
+        }))
+      );
     } catch (err) {
       toast.error(formatStreamingError(err));
     } finally {

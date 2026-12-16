@@ -15,7 +15,7 @@ const crypto = require('node:crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 
 const TOKEN_REGEX = /^[A-Za-z0-9_-]{16,64}$/;
-const DEFAULT_STREAM_BASE_URL = 'https://stream.driveunify.com';
+const DEFAULT_STREAM_BASE_URL = 'https://us-central1-drivehub-dddd8.cloudfunctions.net/resolveStreamVideo';
 
 const generatePublicToken = () => crypto.randomBytes(18).toString('base64url');
 
