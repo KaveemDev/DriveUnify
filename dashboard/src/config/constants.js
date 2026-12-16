@@ -11,7 +11,18 @@ export const GOOGLE_DRIVE_SCOPES = [
 export const FILE_MIME_TYPES = {
   folder: ['application/vnd.google-apps.folder'],
   image: ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml', 'image/bmp', 'image/tiff'],
-  video: ['video/mp4', 'video/mpeg', 'video/quicktime', 'video/x-msvideo', 'video/webm', 'video/ogg', 'application/vnd.google-apps.video'],
+  video: [
+    'video/mp4',
+    'video/mpeg',
+    'video/quicktime',
+    'video/x-msvideo',
+    'video/x-matroska',
+    'video/x-m4v',
+    'video/3gpp',
+    'video/webm',
+    'video/ogg',
+    'application/vnd.google-apps.video',
+  ],
   audio: ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/flac', 'audio/aac', 'application/vnd.google-apps.audio'],
   pdf: ['application/pdf'],
   doc: [

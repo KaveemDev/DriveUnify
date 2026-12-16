@@ -11,6 +11,7 @@ const Settings = lazy(() => import('../pages/Settings'));
 const Support = lazy(() => import('../pages/Support'));
 const UnifiedStorage = lazy(() => import('../pages/UnifiedStorage'));
 const Transfer = lazy(() => import('../pages/Transfer'));
+const VideoStreaming = lazy(() => import('../pages/VideoStreaming'));
 const OAuthCallback = lazy(() => import('../pages/OAuthCallback'));
 const Office = lazy(() => import('../pages/Office'));
 const OfficeTools = lazy(() => import('../pages/OfficeTools'));
@@ -116,6 +117,17 @@ export const AppRoutes = () => (
           <ProtectedRoute>
             <DashboardLayout>
               <Transfer />
+            </DashboardLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/video-streaming"
+        element={
+          <ProtectedRoute>
+            <DashboardLayout>
+              <VideoStreaming />
             </DashboardLayout>
           </ProtectedRoute>
         }

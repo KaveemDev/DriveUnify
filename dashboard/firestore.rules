@@ -41,6 +41,28 @@ service cloud.firestore {
           && request.resource.data.id == jobId
           && request.resource.data.status in ['pending', 'done'];
       }
+
+      // ── Video Streaming (metadata only — video bytes stay in Google Drive) ──
+      match /streaming_videos/{videoId} {
+        allow read, delete: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null && request.auth.uid == userId
+          && request.resource.data.id == videoId
+          && request.resource.data.userId == userId
+          && request.resource.data.provider == 'google_drive'
+          && request.resource.data.deliveryMethod == 'direct'
+          && !('accessToken' in request.resource.data) && !('refreshToken' in request.resource.data);
+      }
+
+      // Link mutations are performed exclusively by Cloud Functions via Admin SDK.
+      match /streaming_links/{linkId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false;
+      }
+    }
+
+    // ── Streaming Links Resolver Lookup (server-only) ─────────
+    match /streaming_links/{tokenHash} {
+      allow read, write: if false;
     }
 
     // ── Drive Tokens (server-only) ─────────────────────────────

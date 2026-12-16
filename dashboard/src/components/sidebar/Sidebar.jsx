@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   Home, Folder, Clock, Star, Users, Trash2,
   Plus, Settings, HelpCircle, ChevronLeft, Sun, Moon,
-  LogOut, Layers, ArrowLeftRight, FileSpreadsheet, Wrench
+  LogOut, Layers, ArrowLeftRight, FileSpreadsheet, Wrench, Video
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { AccountItem } from './AccountItem';
@@ -38,6 +38,7 @@ export const Sidebar = ({ onSelectView }) => {
     { id: 'trash', label: 'Trash', icon: Trash2, to: '/dashboard' },
     { id: 'unified', label: 'Unified Storage', icon: Layers, to: '/unified' },
     { id: 'transfer', label: 'Transfer', icon: ArrowLeftRight, to: '/transfer' },
+    { id: 'video-streaming', label: 'Video Streaming', icon: Video, to: '/video-streaming' },
     { id: 'office', label: 'DriveUnify Office', icon: FileSpreadsheet, to: '/office' },
     { id: 'office-tools', label: 'Document Tools', icon: Wrench, to: '/office/tools' },
   ];
