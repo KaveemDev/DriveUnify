@@ -74,8 +74,8 @@ export const FileDetailsPanel = ({
           zIndex: 25,
         }}
       >
-        <div style={{ padding: '14px 16px 14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2 id="details-heading" style={{ margin: 0, fontSize: '0.8125rem', fontWeight: 500, color: 'var(--color-text-secondary)' }}>
+        <div style={{ padding: '14px 16px 14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)' }}>
+          <h2 id="details-heading" style={{ margin: 0, fontSize: '0.8125rem', fontWeight: 600, color: 'var(--color-text-primary)' }}>
             Details
           </h2>
           <button className="du-icon-btn" onClick={onClose} aria-label="Close details" title="Close (Esc)">

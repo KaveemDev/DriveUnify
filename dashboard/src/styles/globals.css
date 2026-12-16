@@ -59,85 +59,98 @@
 
 /* ── CSS Variables — Light mode defaults ────────────────────── */
 :root {
-  --sidebar-width: 240px;
-  --header-height: 52px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 12px;
-  --transition-fast: 140ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --sidebar-width: 256px;
+  --header-height: 56px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 220ms cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Surfaces */
-  --color-bg-base:      #f8fafc;
+  --color-bg-base:      #f6f7f9;
   --color-bg-surface:   #ffffff;
-  --color-bg-elevated:  #f8fafc;
-  --color-bg-overlay:   #f1f5f9;
-  --color-bg-sidebar:   #ffffff;
+  --color-bg-elevated:  #f1f3f7;
+  --color-bg-overlay:   #e9ecf2;
+  --color-bg-sidebar:   #fbfcfd;
 
   /* Borders */
-  --color-border:       rgba(0, 0, 0, 0.08);
-  --color-border-subtle: rgba(0, 0, 0, 0.04);
-  --color-border-strong: rgba(0, 0, 0, 0.14);
+  --color-border:        rgba(15, 23, 42, 0.08);
+  --color-border-subtle: rgba(15, 23, 42, 0.045);
+  --color-border-strong: rgba(15, 23, 42, 0.16);
 
   /* Text */
   --color-text-primary:   #0f172a;
   --color-text-secondary: #475569;
-  --color-text-muted:     #94a3b8;
+  --color-text-muted:     #7c8799;
 
   /* Glass / Backdrops */
-  --glass-bg:     rgba(255, 255, 255, 0.90);
-  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-bg:     rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(15, 23, 42, 0.08);
 
   /* Shadows */
-  --shadow-glass: 0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.03);
-  --shadow-card:  0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.02);
-  --shadow-popup: 0 12px 36px -8px rgba(0, 0, 0, 0.14), 0 4px 12px -2px rgba(0, 0, 0, 0.06);
+  --shadow-glass: 0 8px 28px -4px rgba(15, 23, 42, 0.08), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+  --shadow-card:  0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.02);
+  --shadow-popup: 0 16px 40px -10px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
 
   /* Skeleton */
-  --skeleton-base:  rgba(226, 232, 240, 0.8);
-  --skeleton-shine: rgba(241, 245, 249, 0.95);
+  --skeleton-base:  rgba(226, 232, 240, 0.85);
+  --skeleton-shine: rgba(241, 245, 249, 0.98);
 
-  /* Accent */
-  --color-accent: #0f172a;
-  --color-accent-fg: #ffffff;
+  /* Brand Accent (Cobalt) */
+  --color-accent:        #2563eb;
+  --color-accent-hover:  #1d4ed8;
+  --color-accent-fg:     #ffffff;
+  --color-accent-soft:   rgba(37, 99, 235, 0.09);
+  --color-accent-border: rgba(37, 99, 235, 0.24);
+
+  /* Semantic */
+  --color-success: #10b981;
+  --color-danger:  #ef4444;
 
   /* Quick-action dark icon bg */
   --qa-icon-bg: #0f172a;
   --qa-icon-fg: #ffffff;
 }
 
-/* ── Dark mode variables (Linear / Raycast aesthetic) ─────── */
+/* ── Dark mode variables (DriveUnify Studio) ─────────────── */
 .dark {
-  --color-bg-base:      #0A0A0B;
-  --color-bg-surface:   #111113;
-  --color-bg-elevated:  #161618;
-  --color-bg-overlay:   #1E1E22;
-  --color-bg-sidebar:   #0E0E10;
+  --color-bg-base:      #090a0f;
+  --color-bg-surface:   #11131a;
+  --color-bg-elevated:  #171a24;
+  --color-bg-overlay:   #1f2330;
+  --color-bg-sidebar:   #0d0f15;
 
-  --color-border:       rgba(255, 255, 255, 0.08);
-  --color-border-subtle: rgba(255, 255, 255, 0.04);
+  --color-border:        rgba(255, 255, 255, 0.08);
+  --color-border-subtle: rgba(255, 255, 255, 0.045);
   --color-border-strong: rgba(255, 255, 255, 0.16);
 
-  --color-text-primary:   rgba(255, 255, 255, 0.92);
-  --color-text-secondary: rgba(255, 255, 255, 0.58);
-  --color-text-muted:     rgba(255, 255, 255, 0.38);
+  --color-text-primary:   #f4f5f7;
+  --color-text-secondary: #9ca3b4;
+  --color-text-muted:     #687083;
 
-  --glass-bg:     rgba(17, 17, 19, 0.88);
+  --glass-bg:     rgba(17, 19, 26, 0.86);
   --glass-border: rgba(255, 255, 255, 0.08);
 
-  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
+  --shadow-glass: 0 12px 36px 0 rgba(0, 0, 0, 0.42);
   --shadow-card:  0 1px 3px 0 rgba(0, 0, 0, 0.4);
-  --shadow-popup: 0 10px 38px -10px rgba(0, 0, 0, 0.6), 0 2px 8px -4px rgba(0, 0, 0, 0.4);
+  --shadow-popup: 0 16px 44px -10px rgba(0, 0, 0, 0.65), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
 
-  --skeleton-base:  rgba(26, 26, 30, 0.9);
-  --skeleton-shine: rgba(38, 38, 44, 0.85);
+  --skeleton-base:  rgba(23, 26, 36, 0.9);
+  --skeleton-shine: rgba(35, 40, 56, 0.85);
 
-  --color-accent: #f4f4f5;
-  --color-accent-fg: #09090b;
+  --color-accent:        #4f7cff;
+  --color-accent-hover:  #638cff;
+  --color-accent-fg:     #ffffff;
+  --color-accent-soft:   rgba(79, 124, 255, 0.14);
+  --color-accent-border: rgba(79, 124, 255, 0.30);
 
-  --qa-icon-bg: #1e1e24;
-  --qa-icon-fg: #fafafa;
+  --color-success: #10b981;
+  --color-danger:  #ef4444;
+
+  --qa-icon-bg: #1e2230;
+  --qa-icon-fg: #f4f5f7;
 }
 
 /* ── Base Styles ────────────────────────────────────────────── */
@@ -504,19 +517,73 @@ body {
 
 /* In the components layer so Tailwind utilities (hidden, sm:inline-flex…) can override display. */
 @layer components {
+.du-scroll-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 .du-page {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1220px;
   margin: 0 auto;
-  padding: 28px 32px 8px;
+  padding: 28px 32px 40px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
+}
+.du-page-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+.du-page-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
 }
 .du-card {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+.du-card-interactive {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+.du-card-interactive:hover {
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+}
+.du-stat-card {
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.du-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 .du-btn {
   height: 36px;
@@ -531,20 +598,27 @@ body {
   white-space: nowrap;
   cursor: pointer;
   border: 1px solid var(--color-border);
-  background: transparent;
+  background: var(--color-bg-surface);
   color: var(--color-text-primary);
-  transition: background var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
 }
 .du-btn:hover { background: var(--color-bg-overlay); border-color: var(--color-border-strong); }
+.du-btn:active { transform: scale(0.985); }
 .du-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .du-btn:focus-visible, .du-icon-btn:focus-visible, .du-recent-card:focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 .du-btn-primary { background: var(--color-accent); color: var(--color-accent-fg); border-color: transparent; font-weight: 600; }
-.du-btn-primary:hover { background: var(--color-accent); border-color: transparent; opacity: 0.88; }
+.du-btn-primary:hover { background: var(--color-accent-hover); border-color: transparent; }
+.du-btn-secondary { background: var(--color-bg-elevated); color: var(--color-text-primary); border-color: var(--color-border); }
+.du-btn-secondary:hover { background: var(--color-bg-overlay); border-color: var(--color-border-strong); }
+.du-btn-ghost { background: transparent; color: var(--color-text-secondary); border-color: transparent; }
+.du-btn-ghost:hover { background: var(--color-bg-overlay); color: var(--color-text-primary); border-color: transparent; }
+.du-btn-danger { background: var(--color-danger); color: #ffffff; border-color: transparent; font-weight: 600; }
+.du-btn-danger:hover { opacity: 0.9; background: var(--color-danger); }
 .du-btn-warning { background: var(--color-warning-solid); color: #1a1608; border-color: transparent; font-weight: 600; }
-.du-btn-warning:hover { background: var(--color-warning-solid); border-color: transparent; opacity: 0.88; }
+.du-btn-warning:hover { background: var(--color-warning-solid); border-color: transparent; opacity: 0.9; }
 .du-btn-lg { height: 40px; border-radius: 10px; }
 .du-icon-btn {
   width: 36px;
@@ -615,7 +689,7 @@ body {
   .du-chip:hover { background: var(--color-bg-overlay); color: var(--color-text-primary); }
   .du-chip[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-fg); }
   .du-chip:focus-visible, .du-seg button:focus-visible, .du-row-btn:focus-visible, .du-file-card:focus-visible, .du-folder-tile:focus-visible {
-    outline: 2px solid var(--color-text-primary);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
   .du-input {

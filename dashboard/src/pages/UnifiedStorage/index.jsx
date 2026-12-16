@@ -152,7 +152,8 @@ export default function UnifiedStorage() {
   }
 
   return (
-    <div style={{ padding: '32px 24px', maxWidth: 1180, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24, overflowY: 'scroll' }}>
+    <div className="du-scroll-area scrollbar-thin">
+      <div className="du-page" style={{ maxWidth: 1180 }}>
       <input ref={pickRef} type="file" hidden onChange={onPicked} />
 
       <header>
@@ -399,6 +400,7 @@ export default function UnifiedStorage() {
         confirmLabel="Delete"
         onConfirm={() => { const id = deleteFor.id; setDeleteFor(null); us.deleteFile(id); }}
       />
+      </div>
     </div>
   );
 }

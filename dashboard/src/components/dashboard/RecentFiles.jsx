@@ -11,7 +11,7 @@ const RecentCard = ({ file, onFileClick, onContextMenu }) => {
 
   return (
     <button
-      className="du-card du-recent-card"
+      className="du-card-interactive du-recent-card"
       onClick={() => onFileClick?.(file)}
       onContextMenu={(e) => {
         e.preventDefault();
