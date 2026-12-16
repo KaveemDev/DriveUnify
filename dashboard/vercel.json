@@ -9,6 +9,10 @@
       "destination": "https://drivehub-dddd8.firebaseapp.com/__/auth/:path*"
     },
     {
+      "source": "/video/:token",
+      "destination": "https://us-central1-drivehub-dddd8.cloudfunctions.net/resolveStreamVideo/video/:token"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

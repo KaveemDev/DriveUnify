@@ -110,7 +110,7 @@ export const buildEmbedCode = (streamUrl, mimeType = 'video/mp4', { width = '100
   const safeMime = escapeHtmlAttr(mimeType || 'video/mp4');
   const safeWidth = escapeHtmlAttr(width || '100%');
 
-  const videoTag = `<video controls width="${safeWidth}" preload="metadata">
+  const videoTag = `<video controls width="${safeWidth}" preload="metadata" crossorigin="anonymous">
   <source
     src="${safeUrl}"
     type="${safeMime}"
@@ -121,7 +121,7 @@ export const buildEmbedCode = (streamUrl, mimeType = 'video/mp4', { width = '100
   if (!responsive) return videoTag;
 
   return `<div style="position: relative; width: 100%; max-width: ${safeWidth}; aspect-ratio: 16 / 9; background: #000;">
-  <video controls preload="metadata" style="width: 100%; height: 100%; object-fit: contain;">
+  <video controls preload="metadata" crossorigin="anonymous" style="width: 100%; height: 100%; object-fit: contain;">
     <source
       src="${safeUrl}"
       type="${safeMime}"

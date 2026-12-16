@@ -82,6 +82,16 @@ const classifyDrivePermissionError = (err) => {
 };
 
 const createResolveStreamHandler = ({ db, now = () => Date.now() }) => async (req, res) => {
+  res.set({
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  });
+
+  if (req.method === 'OPTIONS') {
+    res.status(204).send('');
+    return;
+  }
+
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.status(405).json({ error: 'method_not_allowed', message: 'Only GET and HEAD are supported.' });
     return;

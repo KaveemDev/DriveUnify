@@ -44,7 +44,7 @@ describe('Video Streaming Formats & Embeds', () => {
 
   it('builds HTML5 embed code with escaped attributes and branded URL', () => {
     const html = buildEmbedCode('https://stream.driveunify.com/video/AbC123xyz', 'video/mp4');
-    assert.ok(html.includes('<video controls width="100%" preload="metadata">'));
+    assert.ok(html.includes('<video controls width="100%" preload="metadata" crossorigin="anonymous">'));
     assert.ok(html.includes('src="https://stream.driveunify.com/video/AbC123xyz"'));
     assert.ok(html.includes('type="video/mp4"'));
     assert.ok(html.includes('Your browser does not support HTML5 video.'));

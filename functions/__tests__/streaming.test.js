@@ -93,6 +93,7 @@ describe('Backend Video Streaming Helpers & Resolver', () => {
       res.headers.Location,
       'https://drive.usercontent.google.com/download?id=drive_file_999&export=download&confirm=t'
     );
+    assert.equal(res.headers['Access-Control-Allow-Origin'], '*');
     assert.equal(res.headers['Cache-Control'], 'private, no-store, max-age=0');
     assert.equal(res.headers['Referrer-Policy'], 'no-referrer');
   });

@@ -92,6 +92,7 @@ export const VideoDetailDrawer = ({
                   key={activeLink.publicUrl}
                   controls
                   preload="metadata"
+                  crossOrigin="anonymous"
                   style={{ width: '100%', maxHeight: 340 }}
                   onError={() => setPlaybackError(true)}
                 >
