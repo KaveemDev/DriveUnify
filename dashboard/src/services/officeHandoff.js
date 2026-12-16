@@ -60,17 +60,111 @@ export const consumeHandoffFile = async (handoffId) => {
   };
 };
 
-export const subscribeLandingHandoff = (onFile) => {
+const HANDOFF_CHANNEL = 'driveunify-landing-handoff';
+
+export const isAllowedHandoffOrigin = (origin) => {
+  if (!origin || typeof origin !== 'string') return false;
+  if (origin === window.location.origin) return true;
+  try {
+    const url = new URL(origin);
+    if (
+      url.protocol === 'https:' &&
+      (url.hostname === 'driveunify.com' || url.hostname.endsWith('.driveunify.com'))
+    ) {
+      return true;
+    }
+    if (
+      url.protocol === 'http:' &&
+      (url.hostname === 'localhost' || url.hostname === '127.0.0.1')
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+};
+
+export const subscribeLandingHandoff = (onPayload) => {
+  const seenHandoffIds = new Set();
+
+  if (window.opener && !window.opener.closed) {
+    try {
+      window.opener.postMessage({ channel: HANDOFF_CHANNEL, type: 'READY' }, '*');
+    } catch {
+      // ignore cross-origin opener errors
+    }
+  }
+
   const handler = (event) => {
+    if (!isAllowedHandoffOrigin(event.origin)) return;
     const data = event.data;
-    if (!data || data.channel !== 'driveunify-landing-handoff') return;
-    if (!data.buffer || !data.fileName) return;
-    onFile({
-      buffer: data.buffer,
-      fileName: data.fileName,
-      mimeType: data.mimeType || 'application/octet-stream',
+    if (!data || data.channel !== HANDOFF_CHANNEL) return;
+
+    const replyTarget = event.origin || '*';
+
+    if (data.type === 'PING') {
+      try {
+        event.source?.postMessage({ channel: HANDOFF_CHANNEL, type: 'READY' }, replyTarget);
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
+    const rawFiles =
+      Array.isArray(data.files) && data.files.length > 0
+        ? data.files
+        : data.buffer && data.fileName
+          ? [{ buffer: data.buffer, fileName: data.fileName, mimeType: data.mimeType }]
+          : [];
+
+    const files = rawFiles
+      .filter((f) => f && f.buffer && f.fileName)
+      .map((f) => ({
+        buffer: f.buffer,
+        fileName: f.fileName,
+        mimeType: f.mimeType || 'application/octet-stream',
+      }));
+
+    if (files.length === 0) return;
+
+    if (data.handoffId) {
+      if (seenHandoffIds.has(data.handoffId)) {
+        try {
+          event.source?.postMessage(
+            { channel: HANDOFF_CHANNEL, type: 'ACK', handoffId: data.handoffId },
+            replyTarget
+          );
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      seenHandoffIds.add(data.handoffId);
+    }
+
+    try {
+      event.source?.postMessage(
+        { channel: HANDOFF_CHANNEL, type: 'ACK', handoffId: data.handoffId },
+        replyTarget
+      );
+    } catch {
+      // ignore
+    }
+
+    const primary = files[0];
+    onPayload({
+      files,
+      buffer: primary.buffer,
+      fileName: primary.fileName,
+      mimeType: primary.mimeType,
+      present: Boolean(data.present),
+      readOnly: Boolean(data.readOnly),
+      toolId: data.toolId,
     });
   };
+
   window.addEventListener('message', handler);
   return () => window.removeEventListener('message', handler);
 };

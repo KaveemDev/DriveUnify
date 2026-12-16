@@ -16,6 +16,7 @@ import { resolveToolIcon } from '../../components/tools/ToolCard';
 import { CloudFilePickerModal } from '../../components/tools/CloudFilePickerModal';
 import { ToolOptionsForm } from '../../components/tools/ToolOptionsForm';
 import { ToolResultPreview } from '../../components/tools/ToolResultPreview';
+import { subscribeLandingHandoff } from '../../services/officeHandoff';
 
 const buildInitialOptions = (tool) => {
   const opts = {};
@@ -52,6 +53,13 @@ export const ToolWorkspacePage = () => {
   const [result, setResult] = useState(null);
   const [dragActive, setDragActive] = useState(false);
 
+  const inputMode = tool?.inputMode || 'single';
+  const isFormOnly = inputMode === 'form' || inputMode === 'none';
+  const isTwoFiles = inputMode === 'two-files' || inputMode === 'two' || inputMode === 'ab' || inputMode === 'compare';
+  const isMultiple = inputMode === 'files' || inputMode === 'multiple';
+  const allowsText = inputMode === 'text' || inputMode === 'text-or-file';
+  const acceptAttr = Array.isArray(tool?.accept) ? tool.accept.join(',') : tool?.accept || undefined;
+
   useEffect(() => {
     setFiles([]);
     setFileB(null);
@@ -63,6 +71,38 @@ export const ToolWorkspacePage = () => {
     setProgress(0);
     setProgressMsg('');
   }, [toolId, tool]);
+
+  useEffect(() => {
+    if (!tool) return undefined;
+    return subscribeLandingHandoff(({ files: incomingFiles, buffer, fileName, mimeType }) => {
+      const rawList =
+        Array.isArray(incomingFiles) && incomingFiles.length > 0
+          ? incomingFiles
+          : buffer && fileName
+            ? [{ buffer, fileName, mimeType }]
+            : [];
+      const converted = rawList
+        .filter((f) => f?.buffer && f?.fileName)
+        .map(
+          (f) =>
+            new File([f.buffer], f.fileName, {
+              type: f.mimeType || 'application/octet-stream',
+            })
+        );
+      if (converted.length === 0) return;
+
+      if (isTwoFiles) {
+        setFiles([converted[0]]);
+        if (converted[1]) {
+          setFileB(converted[1]);
+        }
+      } else if (isMultiple) {
+        setFiles((prev) => [...prev, ...converted]);
+      } else {
+        setFiles([converted[0]]);
+      }
+    });
+  }, [tool, isTwoFiles, isMultiple]);
 
   if (!tool) {
     return (
@@ -93,12 +133,6 @@ export const ToolWorkspacePage = () => {
 
   const Icon = resolveToolIcon(tool.icon || category?.icon);
   const accent = category?.color || category?.accent || '#3b82f6';
-  const inputMode = tool.inputMode || 'single';
-  const isFormOnly = inputMode === 'form' || inputMode === 'none';
-  const isTwoFiles = inputMode === 'two-files' || inputMode === 'two' || inputMode === 'ab' || inputMode === 'compare';
-  const isMultiple = inputMode === 'files' || inputMode === 'multiple';
-  const allowsText = inputMode === 'text' || inputMode === 'text-or-file';
-  const acceptAttr = Array.isArray(tool.accept) ? tool.accept.join(',') : tool.accept || undefined;
 
   const handleLocalFiles = (fileList, slot = 'primary') => {
     const picked = Array.from(fileList || []);

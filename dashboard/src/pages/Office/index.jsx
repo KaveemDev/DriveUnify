@@ -208,15 +208,28 @@ export default function OfficePage() {
 
   // Listen for cross-origin landing page postMessage handoff
   useEffect(() => {
-    return subscribeLandingHandoff(({ buffer, fileName, mimeType }) => {
+    return subscribeLandingHandoff(({ buffer, fileName, mimeType, files, present, readOnly }) => {
+      const first = files?.[0];
+      const resolvedBuffer = buffer || first?.buffer;
+      const resolvedName = fileName || first?.fileName;
+      const resolvedMime = mimeType || first?.mimeType || 'application/octet-stream';
+      if (!resolvedBuffer || !resolvedName) return;
+
       setActiveDriveFile(null);
-      setDocTitle(fileName);
+      setDocTitle(resolvedName);
+      setActiveDocType(getOfficeDocType(resolvedName));
       setEditorOpen(true);
       setTimeout(() => {
-        embedRef.current?.loadFile({ buffer, fileName, mimeType });
+        embedRef.current?.loadFile({
+          buffer: resolvedBuffer,
+          fileName: resolvedName,
+          mimeType: resolvedMime,
+          readOnly: readOnlyParam || Boolean(readOnly),
+          present: presentParam || Boolean(present),
+        });
       }, 50);
     });
-  }, []);
+  }, [readOnlyParam, presentParam]);
 
   const handleDownloadLocal = async (targetExt) => {
     setDownloadingLocal(true);
