@@ -11,10 +11,15 @@
  * The client NEVER sees the refresh_token.
  */
 
-const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const admin = require('firebase-admin');
 const { google } = require('googleapis');
+const {
+  createResolveStreamHandler,
+  createStreamingLinkHandler,
+  revokeStreamingLinkHandler,
+} = require('./streaming');
 
 // ── Init ──────────────────────────────────────────────────────
 admin.initializeApp();
@@ -653,3 +658,19 @@ exports.createSsoToken = onCall({ cors: ALLOWED_ORIGINS }, async (request) => {
 
   return { customToken: await admin.auth().createCustomToken(decoded.uid) };
 });
+
+// ── 11. DriveUnify Video Streaming (Free Plan Direct Delivery) ──
+exports.createStreamingLink = onCall(
+  { cors: ALLOWED_ORIGINS },
+  createStreamingLinkHandler({ db, admin, google, getOAuth2Client, sanitizeEmail, requireAuth })
+);
+
+exports.revokeStreamingLink = onCall(
+  { cors: ALLOWED_ORIGINS },
+  revokeStreamingLinkHandler({ db, admin, google, getOAuth2Client, sanitizeEmail, requireAuth })
+);
+
+exports.resolveStreamVideo = onRequest(
+  { cors: false },
+  createResolveStreamHandler({ db })
+);
