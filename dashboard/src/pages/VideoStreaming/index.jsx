@@ -103,7 +103,8 @@ export default function VideoStreaming() {
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: 1280, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="du-scroll-area scrollbar-thin">
+      <div className="du-page" style={{ maxWidth: 1280 }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div>
@@ -433,6 +434,7 @@ export default function VideoStreaming() {
         loading={removing}
         onConfirm={confirmRemove}
       />
+      </div>
     </div>
   );
 }

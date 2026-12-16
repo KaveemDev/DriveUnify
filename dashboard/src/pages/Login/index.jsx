@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Layers, Zap, ShieldCheck, Sun, Moon, AlertCircle } from 'lucide-react';
 import { LogoMark } from '../../components/common/LogoMark';
-import { Box, Typography, Button, Alert, Paper, Link } from '@mui/material';
 import { useAuth } from '../../hooks/useAuth';
+import { useColorMode } from '../../theme';
 
 const GoogleIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 18 18">
+  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
     <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/>
     <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z"/>
     <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
@@ -13,8 +14,15 @@ const GoogleIcon = () => (
   </svg>
 );
 
+const FEATURES = [
+  { icon: Layers, text: 'Unified explorer across Google Drive, Dropbox & OneDrive' },
+  { icon: Zap, text: 'Fast cross-account transfers, streaming & Office editing' },
+  { icon: ShieldCheck, text: 'Zero server-side file storage — your files stay in your cloud' },
+];
+
 const Login = () => {
   const { signIn, loading, error, user } = useAuth();
+  const { mode, toggleColorMode } = useColorMode();
   const navigate = useNavigate();
   const [localError, setLocalError] = useState('');
   const [isPopupBlocked, setIsPopupBlocked] = useState(false);
@@ -37,10 +45,10 @@ const Login = () => {
     } catch (err) {
       if (err.code === 'auth/popup-blocked' || err.message?.includes('popup-blocked')) {
         setIsPopupBlocked(true);
-        setLocalError('Your browser blocked the sign-in popup. Please click the popup icon in your address bar to allow popups, or try the redirect option below.');
+        setLocalError('Your browser blocked the sign-in popup. Allow popups in your address bar or use the redirect option below.');
       } else if (err.code === 'auth/unauthorized-domain' || err.message?.includes('unauthorized-domain')) {
         const currentDomain = typeof window !== 'undefined' ? window.location.hostname : 'your domain';
-        setLocalError(`This domain (${currentDomain}) is not authorized in Firebase Console.\n\nPlease add "${currentDomain}" to Firebase Console > Authentication > Settings > Authorized Domains.`);
+        setLocalError(`This domain (${currentDomain}) is not authorized in Firebase Console. Add "${currentDomain}" to Authorized Domains.`);
       } else if (!err.message?.includes('popup-closed-by-user')) {
         setLocalError(err.message || 'Sign in failed. Please try again.');
       }
@@ -51,74 +59,161 @@ const Login = () => {
   };
 
   const displayError = localError || error;
+  const busy = isSubmitting || loading;
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', display: 'flex', alignItems: 'center', justifyContent: 'center', p: 2, position: 'relative', overflow: 'hidden' }}>
-      {/* Animated gradient mesh background */}
-      <Box sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
-        <Box sx={{ position: 'absolute', top: '-25%', left: '-25%', width: '75%', height: '75%', borderRadius: '50%', opacity: 0.2, background: 'radial-gradient(circle, #3b82f6 0%, transparent 70%)' }} />
-        <Box sx={{ position: 'absolute', bottom: '-25%', right: '-25%', width: '75%', height: '75%', borderRadius: '50%', opacity: 0.15, background: 'radial-gradient(circle, #8b5cf6 0%, transparent 70%)' }} />
-        <Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '50%', height: '50%', borderRadius: '50%', opacity: 0.1, background: 'radial-gradient(circle, #06b6d4 0%, transparent 70%)' }} />
-      </Box>
+    <div
+      style={{
+        minHeight: '100dvh',
+        background: 'var(--color-bg-base)',
+        color: 'var(--color-text-primary)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 20,
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Subtle Cobalt ambient glow */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          background: mode === 'dark'
+            ? 'radial-gradient(60% 50% at 50% 0%, rgba(79, 124, 255, 0.16), transparent 70%)'
+            : 'radial-gradient(60% 50% at 50% 0%, rgba(37, 99, 235, 0.10), transparent 70%)',
+        }}
+      />
 
-      {/* Login card */}
-      <Box sx={{ position: 'relative', width: '100%', maxWidth: 400, zIndex: 1 }}>
-        <Paper elevation={24} sx={{ p: 4, borderRadius: 4, bgcolor: 'background.paper', backdropFilter: 'blur(20px)' }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, mb: 4 }}>
-            <LogoMark size={64} />
-            <Box sx={{ textAlign: 'center' }}>
-              <Typography variant="h5" fontWeight="bold">DriveUnify</Typography>
-              <Typography variant="body2" color="text.secondary" mt={0.5}>Manage all your Google Drives in one place</Typography>
-            </Box>
-          </Box>
+      {/* Top-right theme toggle */}
+      <button
+        type="button"
+        onClick={toggleColorMode}
+        aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        className="du-icon-btn du-icon-btn-outline"
+        style={{ position: 'absolute', top: 20, right: 20, zIndex: 2, background: 'var(--color-bg-surface)' }}
+      >
+        {mode === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+      </button>
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 4 }}>
-            {['🗂️ Unified file explorer across all accounts', '⚡ Upload to any connected Drive account', '🔍 Search and filter across everything'].map(feat => (
-              <Typography key={feat} variant="body2" color="text.secondary">{feat}</Typography>
+      {/* Sign-in card */}
+      <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 420 }}>
+        <div
+          className="du-card"
+          style={{
+            padding: '36px 32px 30px',
+            borderRadius: 20,
+            boxShadow: 'var(--shadow-popup)',
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 12, marginBottom: 28 }}>
+            <LogoMark size={52} />
+            <div>
+              <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.025em', color: 'var(--color-text-primary)' }}>
+                Welcome to DriveUnify
+              </h1>
+              <p style={{ margin: '6px 0 0', fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
+                All your cloud drives in one calm workspace
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 28 }}>
+            {FEATURES.map(({ icon: Icon, text }) => (
+              <div key={text} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 8,
+                    background: 'var(--color-accent-soft)',
+                    color: 'var(--color-accent)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon size={15} />
+                </div>
+                <span style={{ fontSize: '0.8125rem', lineHeight: 1.4, color: 'var(--color-text-secondary)' }}>
+                  {text}
+                </span>
+              </div>
             ))}
-          </Box>
+          </div>
 
           {displayError && (
-            <Alert severity="error" sx={{ mb: 3 }}>
-              {displayError}
-            </Alert>
+            <div
+              role="alert"
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 10,
+                padding: '12px 14px',
+                borderRadius: 10,
+                background: 'rgba(239, 68, 68, 0.08)',
+                border: '1px solid rgba(239, 68, 68, 0.24)',
+                color: '#ef4444',
+                fontSize: '0.8rem',
+                lineHeight: 1.45,
+                marginBottom: 16,
+              }}
+            >
+              <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+              <span>{displayError}</span>
+            </div>
           )}
 
-          <Button
-            fullWidth
-            size="large"
-            variant="contained"
+          <button
+            type="button"
             onClick={() => handleSignIn(false)}
-            startIcon={isSubmitting || loading ? null : <GoogleIcon />}
-            sx={{ py: 1.5, bgcolor: '#fff', color: '#333', '&:hover': { bgcolor: '#f5f5f5' }, '&:active': { bgcolor: '#e5e5e5' } }}
+            disabled={busy}
+            className="du-btn du-btn-lg"
+            style={{
+              width: '100%',
+              height: 44,
+              borderRadius: 11,
+              fontWeight: 600,
+              fontSize: '0.875rem',
+              background: mode === 'dark' ? '#ffffff' : '#0f172a',
+              color: mode === 'dark' ? '#0f172a' : '#ffffff',
+              borderColor: 'transparent',
+            }}
           >
-            {isSubmitting || loading ? 'Signing in…' : 'Continue with Google'}
-          </Button>
+            {!busy && <GoogleIcon />}
+            <span>{busy ? 'Signing in…' : 'Continue with Google'}</span>
+          </button>
 
           {isPopupBlocked && (
-            <Box sx={{ mt: 2, textAlign: 'center' }}>
-              <Link
-                component="button"
-                variant="body2"
+            <div style={{ marginTop: 12, textAlign: 'center' }}>
+              <button
+                type="button"
                 onClick={() => handleSignIn(true)}
-                sx={{ color: 'primary.main', textDecoration: 'underline', cursor: 'pointer' }}
+                className="du-link-btn"
+                style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}
               >
                 Sign in with page redirect instead
-              </Link>
-            </Box>
+              </button>
+            </div>
           )}
 
-          <Typography variant="caption" color="text.secondary" display="block" align="center" mt={3}>
+          <p style={{ margin: '22px 0 0', textAlign: 'center', fontSize: '0.75rem', lineHeight: 1.5, color: 'var(--color-text-muted)' }}>
             By signing in, you agree to our Terms and Privacy Policy.
-            <br />We never store your Drive files on our servers.
-          </Typography>
-        </Paper>
+            <br />
+            We never store your Drive files on our servers.
+          </p>
+        </div>
 
-        <Typography variant="caption" color="text.disabled" display="block" align="center" mt={2}>
+        <p style={{ margin: '16px 0 0', textAlign: 'center', fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
           DriveUnify v2.0
-        </Typography>
-      </Box>
-    </Box>
+        </p>
+      </div>
+    </div>
   );
 };
 

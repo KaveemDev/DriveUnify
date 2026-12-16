@@ -1,15 +1,25 @@
 import React, { createContext, useState, useMemo, useContext, useEffect } from 'react';
 import { createTheme, ThemeProvider, CssBaseline } from '@mui/material';
 
-const ColorModeContext = createContext({ toggleColorMode: () => {} });
+const ColorModeContext = createContext({
+  mode: 'dark',
+  toggleColorMode: () => {},
+  setColorMode: () => {},
+});
 
 export const useColorMode = () => useContext(ColorModeContext);
 
 export const ThemeContextProvider = ({ children }) => {
   const [mode, setMode] = useState(() => {
     const savedMode = localStorage.getItem('themeMode');
-    return savedMode || 'dark';
+    return savedMode === 'light' || savedMode === 'dark' ? savedMode : 'dark';
   });
+
+  const setColorMode = (newMode) => {
+    const next = newMode === 'light' ? 'light' : 'dark';
+    localStorage.setItem('themeMode', next);
+    setMode(next);
+  };
 
   const toggleColorMode = () => {
     setMode((prevMode) => {
@@ -25,6 +35,7 @@ export const ThemeContextProvider = ({ children }) => {
     } else {
       document.documentElement.classList.remove('dark');
     }
+    document.documentElement.dataset.theme = mode;
   }, [mode]);
 
   const theme = useMemo(
@@ -34,27 +45,27 @@ export const ThemeContextProvider = ({ children }) => {
           mode,
           ...(mode === 'light'
             ? {
-                primary: { main: '#0f172a', light: '#334155', dark: '#020617', contrastText: '#fff' },
+                primary: { main: '#2563eb', light: '#3b82f6', dark: '#1d4ed8', contrastText: '#fff' },
                 secondary: { main: '#64748b' },
-                background: { default: '#f8fafc', paper: '#ffffff' },
-                text: { primary: '#0f172a', secondary: '#475569', disabled: '#94a3b8' },
-                divider: 'rgba(0,0,0,0.08)',
+                background: { default: '#f6f7f9', paper: '#ffffff' },
+                text: { primary: '#0f172a', secondary: '#475569', disabled: '#7c8799' },
+                divider: 'rgba(15, 23, 42, 0.08)',
                 action: {
-                  hover: 'rgba(0,0,0,0.035)',
-                  selected: 'rgba(0,0,0,0.06)',
-                  disabledBackground: 'rgba(0,0,0,0.04)',
+                  hover: 'rgba(15, 23, 42, 0.04)',
+                  selected: 'rgba(37, 99, 235, 0.08)',
+                  disabledBackground: 'rgba(15, 23, 42, 0.04)',
                 },
               }
             : {
-                primary: { main: '#e4e4e7', light: '#f4f4f5', dark: '#a1a1aa', contrastText: '#09090b' },
-                secondary: { main: '#71717a' },
-                background: { default: '#09090b', paper: '#111113' },
-                text: { primary: '#fafafa', secondary: '#a1a1aa', disabled: '#52525b' },
-                divider: 'rgba(255,255,255,0.07)',
+                primary: { main: '#4f7cff', light: '#638cff', dark: '#3b66e0', contrastText: '#ffffff' },
+                secondary: { main: '#9ca3b4' },
+                background: { default: '#090a0f', paper: '#11131a' },
+                text: { primary: '#f4f5f7', secondary: '#9ca3b4', disabled: '#687083' },
+                divider: 'rgba(255, 255, 255, 0.08)',
                 action: {
-                  hover: 'rgba(255,255,255,0.04)',
-                  selected: 'rgba(255,255,255,0.07)',
-                  disabledBackground: 'rgba(255,255,255,0.05)',
+                  hover: 'rgba(255, 255, 255, 0.04)',
+                  selected: 'rgba(79, 124, 255, 0.14)',
+                  disabledBackground: 'rgba(255, 255, 255, 0.05)',
                 },
               }),
         },
@@ -143,7 +154,7 @@ export const ThemeContextProvider = ({ children }) => {
   );
 
   return (
-    <ColorModeContext.Provider value={{ toggleColorMode, mode }}>
+    <ColorModeContext.Provider value={{ toggleColorMode, setColorMode, mode }}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
         {children}

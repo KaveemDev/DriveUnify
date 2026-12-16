@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Menu, WifiOff } from 'lucide-react';
+import { useLocation, Link } from 'react-router-dom';
+import { Menu, PanelLeftOpen, WifiOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '../components/sidebar/Sidebar';
+import { LogoMark } from '../components/common/LogoMark';
 import { ConnectDriveModal } from '../components/modals/ConnectDriveModal';
 import { UploadQueue } from '../components/upload/UploadQueue';
 import { setSidebarOpen, setConnectModalOpen } from '../store/slices/uiSlice';
@@ -10,7 +12,9 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
 export const DashboardLayout = ({ children }) => {
   const dispatch = useDispatch();
+  const location = useLocation();
   const { sidebarOpen, connectModalOpen, offlineBanner } = useSelector((s) => s.ui);
+  const isDashboardRoute = location.pathname === '/dashboard';
 
   useOnlineStatus();
 
@@ -138,6 +142,50 @@ export const DashboardLayout = ({ children }) => {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* ── Fallback Shell Topbar (non-dashboard routes when sidebar is closed) ── */}
+        {!isDashboardRoute && !sidebarOpen && (
+          <div
+            style={{
+              height: 'var(--header-height)',
+              padding: '0 20px',
+              borderBottom: '1px solid var(--color-border)',
+              background: 'var(--color-bg-base)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              flexShrink: 0,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => dispatch(setSidebarOpen(true))}
+              aria-label="Open navigation sidebar"
+              title="Open navigation"
+              className="du-icon-btn du-icon-btn-outline"
+              style={{ width: 36, height: 36, borderRadius: 9 }}
+            >
+              <span className="lg:hidden" style={{ display: 'inline-flex' }}><Menu size={17} /></span>
+              <span className="hidden lg:inline-flex"><PanelLeftOpen size={17} /></span>
+            </button>
+            <Link
+              to="/dashboard"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                textDecoration: 'none',
+                color: 'var(--color-text-primary)',
+                fontWeight: 600,
+                fontSize: '0.9rem',
+                letterSpacing: '-0.01em',
+              }}
+            >
+              <LogoMark size={22} />
+              <span>DriveUnify</span>
+            </Link>
+          </div>
+        )}
 
         {/* ── Content View ── */}
         <main

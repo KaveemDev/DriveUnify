@@ -139,10 +139,8 @@ const Support = () => {
   );
 
   return (
-    <div style={{
-      maxWidth: 800, margin: '0 auto',
-      padding: '24px 16px 48px',
-    }}>
+    <div className="du-scroll-area scrollbar-thin">
+      <div className="du-page" style={{ maxWidth: 900 }}>
       {/* Header */}
       <div style={{ marginBottom: 28 }}>
         <h1 style={{
@@ -321,6 +319,7 @@ const Support = () => {
           <Mail size={14} />
           Email support
         </a>
+      </div>
       </div>
     </div>
   );

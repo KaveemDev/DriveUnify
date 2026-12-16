@@ -28,6 +28,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useDrive, useAccountsWithStorage } from '../../hooks/useDrive';
 import { useAuth } from '../../hooks/useAuth';
+import { useColorMode } from '../../theme';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { formatFileSize } from '../../utils/formatters';
 import { setConnectModalOpen } from '../../store/slices/uiSlice';
@@ -225,6 +226,7 @@ const TextInput = ({ value, onChange, disabled, type = 'text', placeholder }) =>
 const Settings = () => {
   const dispatch = useDispatch();
   const { user, signOut } = useAuth();
+  const { mode: themeMode, setColorMode } = useColorMode();
   const { viewMode, sortBy } = useSelector((s) => s.drive);
   const connectedAccounts = useAccountsWithStorage();
   const { disconnectAccount, refreshAccount } = useDrive();
@@ -234,9 +236,6 @@ const Settings = () => {
 
   // Form states
   const [displayName, setDisplayName] = useState(user?.displayName || '');
-  const [themeMode, setThemeMode] = useState(
-    document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-  );
   const [notifications, setNotifications] = useState({
     storageAlerts: true,
     fileActivity: false,
@@ -257,15 +256,8 @@ const Settings = () => {
     toast.success('Profile preferences updated');
   };
 
-  const handleToggleTheme = (mode) => {
-    setThemeMode(mode);
-    if (mode === 'dark') {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('drivehub_theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('drivehub_theme', 'light');
-    }
+  const handleToggleTheme = (nextMode) => {
+    setColorMode(nextMode);
   };
 
   const btnStyle = (variant = 'default') => ({
@@ -291,7 +283,8 @@ const Settings = () => {
   });
 
   return (
-    <div style={{ maxWidth: 860, margin: '0 auto', padding: '24px 20px 48px' }}>
+    <div className="du-scroll-area scrollbar-thin">
+      <div className="du-page" style={{ maxWidth: 960 }}>
       {/* Page Title */}
       <div style={{ marginBottom: 24 }}>
         <h1
@@ -313,6 +306,7 @@ const Settings = () => {
       <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         {/* Navigation Sidebar */}
         <nav
+          className="settings-nav"
           style={{
             width: 210,
             flexShrink: 0,
@@ -920,6 +914,7 @@ const Settings = () => {
         confirmVariant="danger"
         onConfirm={signOut}
       />
+      </div>
     </div>
   );
 };

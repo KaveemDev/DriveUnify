@@ -54,9 +54,22 @@ export const StorageOverview = ({
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
           <div>
-            <h2 id="storage-heading" style={{ margin: 0, fontSize: '0.8125rem', fontWeight: 500, color: 'var(--color-text-secondary)' }}>
-              Unified storage
-            </h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h2 id="storage-heading" style={{ margin: 0, fontSize: '0.8125rem', fontWeight: 500, color: 'var(--color-text-secondary)' }}>
+                Unified storage
+              </h2>
+              {totalLimit > 0 && (
+                <span
+                  className="du-pill"
+                  style={{
+                    background: 'var(--color-accent-soft)',
+                    color: 'var(--color-accent)',
+                  }}
+                >
+                  {Math.round((totalUsed / totalLimit) * 100)}% used
+                </span>
+              )}
+            </div>
             <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 8 }}>
               <span style={{ fontSize: '2.25rem', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
                 {formatFileSize(totalUsed)}
@@ -81,14 +94,14 @@ export const StorageOverview = ({
         </div>
 
         {totalLimit > 0 && (
-          <div role="img" aria-label={`Storage by drive: ${ariaSummary}`} style={{ display: 'flex', gap: 3, height: 12 }}>
+          <div role="img" aria-label={`Storage by drive: ${ariaSummary}`} style={{ display: 'flex', gap: 3, height: 10, borderRadius: 6, overflow: 'hidden' }}>
             {withStorage.map((a) => (
               <div
                 key={getAccountId(a)}
-                style={{ flex: `${a.storage.used} 1 0`, minWidth: a.storage.used > 0 ? 4 : 0, borderRadius: 3, background: getAccountColor(a) }}
+                style={{ flex: `${a.storage.used} 1 0`, minWidth: a.storage.used > 0 ? 4 : 0, borderRadius: 4, background: getAccountColor(a), transition: 'flex 0.35s ease' }}
               />
             ))}
-            <div style={{ flex: `${totalFree} 1 0`, borderRadius: 3, background: 'var(--color-bg-overlay)' }} />
+            <div style={{ flex: `${totalFree} 1 0`, borderRadius: 4, background: 'var(--color-bg-overlay)' }} />
           </div>
         )}
 
@@ -100,7 +113,17 @@ export const StorageOverview = ({
                 key={getAccountId(a)}
                 onClick={() => onSelectAccount?.(getAccountId(a))}
                 className="du-btn"
-                style={{ height: 'auto', justifyContent: 'flex-start', alignItems: 'flex-start', padding: '8px 10px', border: 0, textAlign: 'left', gap: 10 }}
+                style={{
+                  height: 'auto',
+                  justifyContent: 'flex-start',
+                  alignItems: 'flex-start',
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  background: 'var(--color-bg-elevated)',
+                  border: '1px solid var(--color-border-subtle)',
+                  textAlign: 'left',
+                  gap: 10,
+                }}
                 title="Show files from this drive"
               >
                 <span aria-hidden="true" style={{ marginTop: 6, width: 8, height: 8, borderRadius: 4, flexShrink: 0, background: getAccountColor(a) }} />
@@ -128,8 +151,21 @@ export const StorageOverview = ({
           className="du-card"
           style={{ flex: '1 1 300px', minWidth: 0, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8125rem', fontWeight: 500, color: 'var(--color-text-secondary)' }}>
-            <ArrowLeftRight size={15} aria-hidden="true" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8125rem', fontWeight: 600, color: 'var(--color-warning)' }}>
+            <span
+              style={{
+                width: 26,
+                height: 26,
+                borderRadius: 7,
+                background: 'var(--color-warning-bg)',
+                border: '1px solid var(--color-warning-border)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <ArrowLeftRight size={14} aria-hidden="true" />
+            </span>
             <span>Suggestion</span>
           </div>
           <h2 id="suggestion-heading" style={{ margin: 0, fontSize: '1.0625rem', fontWeight: 600, letterSpacing: '-0.01em', overflowWrap: 'anywhere' }}>

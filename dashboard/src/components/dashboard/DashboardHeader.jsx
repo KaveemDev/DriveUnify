@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Search, FolderUp, FileUp, FolderPlus, RefreshCw, ChevronDown, Menu, Plus, ArrowLeftRight } from 'lucide-react';
+import { Search, FolderUp, FileUp, FolderPlus, RefreshCw, ChevronDown, Menu, PanelLeftOpen, Plus, ArrowLeftRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { setSidebarOpen } from '../../store/slices/uiSlice';
 
@@ -67,10 +67,12 @@ export const DashboardHeader = ({
       <button
         onClick={() => dispatch(setSidebarOpen(!sidebarOpen))}
         aria-label="Toggle navigation menu"
-        className="du-icon-btn du-icon-btn-outline lg:hidden"
+        title={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+        className={sidebarOpen ? 'du-icon-btn du-icon-btn-outline lg:hidden' : 'du-icon-btn du-icon-btn-outline'}
         style={{ width: 40, height: 40, borderRadius: 10 }}
       >
-        <Menu size={17} />
+        <span className="lg:hidden" style={{ display: 'inline-flex' }}><Menu size={17} /></span>
+        <span className="hidden lg:inline-flex"><PanelLeftOpen size={17} /></span>
       </button>
 
       <button
