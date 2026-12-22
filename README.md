@@ -1,5 +1,7 @@
 # 📁 DriveUnify — Unified Multi-Account Google Drive Dashboard
 
+![DriveUnify Showcase](assets/poster.jpg)
+
 > Manage, search, preview, and organize **all your Google Drive accounts** from a single, unified, privacy-first dashboard.
 
 ![DriveUnify Banner](https://img.shields.io/badge/DriveUnify-v2.0-6366f1?style=for-the-badge&logo=googledrive&logoColor=white)
