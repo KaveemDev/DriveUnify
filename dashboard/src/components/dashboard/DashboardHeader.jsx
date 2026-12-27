@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Search, FolderUp, FileUp, FolderPlus, RefreshCw, ChevronDown, Menu, PanelLeftOpen, Plus, ArrowLeftRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { Search, FolderUp, FileUp, FolderPlus, RefreshCw, ChevronDown, Menu, PanelLeftOpen, FileText, FileSpreadsheet, Presentation } from 'lucide-react';
 import { setSidebarOpen } from '../../store/slices/uiSlice';
 
 const menuItemStyle = {
@@ -29,6 +29,7 @@ export const DashboardHeader = ({
   onOpenCommandPalette,
 }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { sidebarOpen } = useSelector((s) => s.ui);
   const [newMenuOpen, setNewMenuOpen] = useState(false);
   const newMenuRef = useRef(null);
@@ -54,12 +55,12 @@ export const DashboardHeader = ({
   return (
     <header
       style={{
-        padding: '12px 32px',
-        borderBottom: '1px solid var(--color-border)',
+        padding: '16px 32px 0',
         background: 'var(--color-bg-base)',
         display: 'flex',
         alignItems: 'center',
-        gap: 10,
+        gap: 12,
+        flexWrap: 'wrap',
         flexShrink: 0,
       }}
       className="du-topbar"
@@ -69,7 +70,7 @@ export const DashboardHeader = ({
         aria-label="Toggle navigation menu"
         title={sidebarOpen ? 'Close navigation' : 'Open navigation'}
         className={sidebarOpen ? 'du-icon-btn du-icon-btn-outline lg:hidden' : 'du-icon-btn du-icon-btn-outline'}
-        style={{ width: 40, height: 40, borderRadius: 10 }}
+        style={{ width: 44, height: 44, borderRadius: 6 }}
       >
         <span className="lg:hidden" style={{ display: 'inline-flex' }}><Menu size={17} /></span>
         <span className="hidden lg:inline-flex"><PanelLeftOpen size={17} /></span>
@@ -77,18 +78,17 @@ export const DashboardHeader = ({
 
       <button
         onClick={onOpenCommandPalette}
-        title="Search files across all drives"
+        title="Search all your drives"
         style={{
-          flex: '1 1 0',
+          flex: '1 1 280px',
           minWidth: 0,
-          maxWidth: 560,
-          height: 40,
+          height: 44,
           display: 'flex',
           alignItems: 'center',
           gap: 10,
-          padding: '0 12px',
-          borderRadius: 10,
-          border: '1px solid var(--color-border)',
+          padding: '0 14px',
+          borderRadius: 6,
+          border: '1px solid var(--color-border-strong)',
           background: 'var(--color-bg-surface)',
           color: 'var(--color-text-secondary)',
           cursor: 'pointer',
@@ -98,100 +98,79 @@ export const DashboardHeader = ({
       >
         <Search size={16} style={{ flexShrink: 0 }} />
         <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          Search files across all drives
+          Search all your drives ({/mac|iphone|ipad/i.test(navigator.platform) ? '⌘K' : 'Ctrl+K'})
         </span>
-        <kbd
-          className="hidden sm:inline"
-          style={{
-            padding: '2px 6px',
-            borderRadius: 5,
-            border: '1px solid var(--color-border)',
-            color: 'var(--color-text-secondary)',
-            fontSize: '0.6875rem',
-            fontWeight: 500,
-            fontFamily: 'inherit',
-          }}
-        >
-          {/mac|iphone|ipad/i.test(navigator.platform) ? '⌘K' : 'Ctrl K'}
-        </kbd>
       </button>
 
-      <div style={{ flex: '1 0 0', minWidth: 0 }} className="hidden md:block" />
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 'auto' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <button
           onClick={onRefresh}
           disabled={loading}
           aria-busy={loading}
-          aria-label="Sync all drives"
-          title="Sync all drives"
-          className="du-icon-btn du-icon-btn-outline"
-          style={{ width: 40, height: 40, borderRadius: 10 }}
+          aria-label="Sync now"
+          title="Sync now"
+          className="du-btn du-btn-lg"
         >
-          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+          <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+          <span className="hidden sm:inline">Sync now</span>
         </button>
-
-        {onTransferFiles && (
-          <button onClick={onTransferFiles} className="du-btn du-btn-lg hidden sm:inline-flex">
-            <ArrowLeftRight size={16} />
-            Transfer
-          </button>
-        )}
 
         <div style={{ position: 'relative' }} ref={newMenuRef}>
           <button
             onClick={() => setNewMenuOpen((o) => !o)}
             aria-haspopup="menu"
             aria-expanded={newMenuOpen}
-            className="du-btn du-btn-primary du-btn-lg"
+            className="du-btn du-btn-lg"
           >
-            <Plus size={16} />
-            New
+            <span>New folder or document</span>
             <ChevronDown size={14} />
           </button>
 
-          <AnimatePresence>
-            {newMenuOpen && (
-              <motion.div
-                role="menu"
-                initial={{ opacity: 0, y: -4, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: 'calc(100% + 6px)',
-                  width: 190,
-                  borderRadius: 12,
-                  background: 'var(--color-bg-surface)',
-                  border: '1px solid var(--color-border)',
-                  boxShadow: 'var(--shadow-popup)',
-                  padding: 4,
-                  zIndex: 60,
-                  transformOrigin: 'top right',
-                }}
-              >
-                <button role="menuitem" style={menuItemStyle} className="hover:bg-[var(--color-bg-overlay)]" onClick={() => runMenuAction(onUploadFiles)}>
-                  <FileUp size={15} style={{ color: 'var(--color-text-secondary)' }} />
-                  Upload files
+          {newMenuOpen && (
+            <div
+              role="menu"
+              style={{
+                position: 'absolute',
+                right: 0,
+                top: 'calc(100% + 6px)',
+                width: 220,
+                borderRadius: 8,
+                background: 'var(--color-bg-surface)',
+                border: '1px solid var(--color-border)',
+                boxShadow: 'var(--shadow-popup)',
+                padding: 4,
+                zIndex: 60,
+              }}
+            >
+              {onCreateFolder && (
+                <button role="menuitem" style={menuItemStyle} className="hover:bg-[var(--color-bg-overlay)]" onClick={() => runMenuAction(onCreateFolder)}>
+                  <FolderPlus size={15} style={{ color: 'var(--color-text-secondary)' }} />
+                  New folder
                 </button>
-                <button role="menuitem" style={menuItemStyle} className="hover:bg-[var(--color-bg-overlay)]" onClick={() => runMenuAction(onUploadFolder)}>
-                  <FolderUp size={15} style={{ color: 'var(--color-text-secondary)' }} />
-                  Upload folder
-                </button>
-                {onCreateFolder && (
-                  <>
-                    <div style={{ height: 1, margin: '4px 6px', background: 'var(--color-border)' }} />
-                    <button role="menuitem" style={menuItemStyle} className="hover:bg-[var(--color-bg-overlay)]" onClick={() => runMenuAction(onCreateFolder)}>
-                      <FolderPlus size={15} style={{ color: 'var(--color-text-secondary)' }} />
-                      New folder
-                    </button>
-                  </>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+              )}
+              <button role="menuitem" style={menuItemStyle} className="hover:bg-[var(--color-bg-overlay)]" onClick={() => runMenuAction(onUploadFiles)}>
+                <FileUp size={15} style={{ color: 'var(--color-text-secondary)' }} />
+                Upload files
+              </button>
+              <button role="menuitem" style={menuItemStyle} className="hover:bg-[var(--color-bg-overlay)]" onClick={() => runMenuAction(onUploadFolder)}>
+                <FolderUp size={15} style={{ color: 'var(--color-text-secondary)' }} />
+                Upload folder
+              </button>
+              <div style={{ height: 1, margin: '4px 6px', background: 'var(--color-border)' }} />
+              <button role="menuitem" style={menuItemStyle} className="hover:bg-[var(--color-bg-overlay)]" onClick={() => runMenuAction(() => navigate('/office/word?new=1'))}>
+                <FileText size={15} style={{ color: '#2455d6' }} />
+                New Word document
+              </button>
+              <button role="menuitem" style={menuItemStyle} className="hover:bg-[var(--color-bg-overlay)]" onClick={() => runMenuAction(() => navigate('/office/excel?new=1'))}>
+                <FileSpreadsheet size={15} style={{ color: '#188a52' }} />
+                New Excel spreadsheet
+              </button>
+              <button role="menuitem" style={menuItemStyle} className="hover:bg-[var(--color-bg-overlay)]" onClick={() => runMenuAction(() => navigate('/office/powerpoint?new=1'))}>
+                <Presentation size={15} style={{ color: '#d97706' }} />
+                New PowerPoint deck
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

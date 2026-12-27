@@ -1,6 +1,6 @@
 import React from 'react';
-import { Download, MoreHorizontal, Info, Folder, Star } from 'lucide-react';
-import { FileIcon } from './FileIcon';
+import { Download, MoreHorizontal, Info, Star } from 'lucide-react';
+import { FileTypeBadge } from './FileIcon';
 import { getAccountColor } from '../../config/constants';
 import { formatFileSize, formatRelativeDate } from '../../utils/formatters';
 import { isFolder } from '../../utils/helpers';
@@ -40,26 +40,8 @@ export const FileRow = ({
         />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-        <span
-          aria-hidden="true"
-          style={{
-            width: 32,
-            height: 32,
-            flexShrink: 0,
-            borderRadius: 8,
-            background: 'var(--color-bg-overlay)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {isDir ? (
-            <Folder size={16} style={{ color: 'var(--color-text-secondary)' }} />
-          ) : (
-            <FileIcon category={file.category} size={16} />
-          )}
-        </span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+        <FileTypeBadge file={file} category={isDir ? 'folder' : file.category} size="row" />
         <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <button
             type="button"

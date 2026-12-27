@@ -65,30 +65,29 @@ const OAuthCallback = () => {
   }, [searchParams]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
-      <div className="text-center space-y-4 p-8">
-        {/* Logo */}
-        <LogoMark size={48} className="mx-auto mb-6" />
+    <div style={{ minHeight: '100vh', background: 'var(--color-bg-base)', color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ textAlign: 'center', padding: 32, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+        <LogoMark size={44} />
 
         {status === 'processing' && (
           <>
-            <Loader2 size={36} className="text-blue-500 animate-spin mx-auto" />
-            <p className="text-slate-700 dark:text-slate-300 text-sm font-medium">Connecting your Drive…</p>
+            <Loader2 size={32} className="animate-spin" style={{ color: 'var(--color-accent)' }} />
+            <p style={{ margin: 0, color: 'var(--color-text-secondary)', fontSize: '0.875rem', fontWeight: 500 }}>Connecting your Drive…</p>
           </>
         )}
 
         {status === 'success' && (
           <>
-            <CheckCircle size={36} className="text-emerald-500 dark:text-emerald-400 mx-auto" />
-            <p className="text-slate-700 dark:text-slate-300 text-sm font-medium">{message}</p>
+            <CheckCircle size={32} style={{ color: 'var(--color-success)' }} />
+            <p style={{ margin: 0, color: 'var(--color-text-primary)', fontSize: '0.875rem', fontWeight: 500 }}>{message}</p>
           </>
         )}
 
         {status === 'error' && (
           <>
-            <XCircle size={36} className="text-red-500 dark:text-red-400 mx-auto" />
-            <p className="text-red-600 dark:text-red-300 text-sm font-medium">{message}</p>
-            <p className="text-slate-500 dark:text-slate-600 text-xs">This window will close automatically.</p>
+            <XCircle size={32} style={{ color: 'var(--color-danger)' }} />
+            <p style={{ margin: 0, color: 'var(--color-danger)', fontSize: '0.875rem', fontWeight: 500 }}>{message}</p>
+            <p style={{ margin: 0, color: 'var(--color-text-muted)', fontSize: '0.75rem' }}>This window will close automatically.</p>
           </>
         )}
       </div>

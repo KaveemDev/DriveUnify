@@ -1,56 +1,58 @@
 import React, { useState } from 'react';
-import { FileIcon } from '../explorer/FileIcon';
+import { FileTypeBadge } from '../explorer/FileIcon';
 import { formatRelativeDate } from '../../utils/formatters';
-import { getAccountColor } from '../../config/constants';
 import { isFolder } from '../../utils/helpers';
 
 const RecentCard = ({ file, onFileClick, onContextMenu }) => {
   const [imgError, setImgError] = useState(false);
   const showThumb = file.thumbnailLink && !imgError && (file.category === 'image' || file.category === 'video');
-  const driveName = { dropbox: 'Dropbox', onedrive: 'OneDrive' }[file.provider] || file.accountEmail?.split('@')[0];
+  const driveName = { dropbox: 'Dropbox', onedrive: 'OneDrive' }[file.provider] || 'Google Drive';
 
   return (
     <button
-      className="du-card-interactive du-recent-card"
+      className="du-card-interactive"
       onClick={() => onFileClick?.(file)}
       onContextMenu={(e) => {
         e.preventDefault();
         onContextMenu?.(e, file);
       }}
       title={file.name}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        textAlign: 'left',
+        padding: 12,
+        minWidth: 0,
+        cursor: 'pointer',
+        color: 'inherit',
+        font: 'inherit',
+      }}
     >
-      <span
-        style={{
-          height: 104,
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'var(--color-bg-elevated)',
-          borderBottom: '1px solid var(--color-border-subtle)',
-        }}
-      >
-        {showThumb ? (
-          <img
-            src={file.thumbnailLink}
-            alt=""
-            referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-          />
-        ) : (
-          <FileIcon category={file.category} size={32} />
-        )}
-      </span>
-      <span style={{ width: '100%', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-        <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      {showThumb ? (
+        <img
+          src={file.thumbnailLink}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          style={{
+            flex: '0 0 44px',
+            width: 44,
+            height: 44,
+            borderRadius: 6,
+            objectFit: 'cover',
+            background: 'var(--color-bg-elevated)',
+          }}
+        />
+      ) : (
+        <FileTypeBadge file={file} category={file.category} size="card" />
+      )}
+      <span style={{ minWidth: 0, flex: 1 }}>
+        <span style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {file.name}
         </span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: 'var(--color-text-secondary)', minWidth: 0 }}>
-          <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, flexShrink: 0, background: getAccountColor(file) }} />
-          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {formatRelativeDate(file.modifiedTime)} · {driveName}
-          </span>
+        <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: 2 }}>
+          {formatRelativeDate(file.modifiedTime)} in {driveName}
         </span>
       </span>
     </button>
@@ -68,12 +70,12 @@ export const RecentFiles = ({ files = [], onFileClick, onContextMenu, onViewAllR
   return (
     <section aria-labelledby="recent-heading" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <h2 id="recent-heading" className="du-section-title">Jump back in</h2>
+        <h2 id="recent-heading" className="du-section-title">Continue where you left off</h2>
         {onViewAllRecent && (
-          <button className="du-link-btn" onClick={onViewAllRecent}>View all recent</button>
+          <button className="du-link-btn" onClick={onViewAllRecent}>View all</button>
         )}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
         {recentFiles.map((file) => (
           <RecentCard
             key={file.id + (file.accountEmail || '')}

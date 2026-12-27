@@ -17,7 +17,7 @@ const INTEGRITY_WARNING =
   'DriveUnify detected a problem with one or more file chunks. The original file may be incomplete or corrupted. We will attempt to repair the affected data before marking the file ready for download.';
 
 const card = {
-  padding: 20, borderRadius: 16, border: '1px solid var(--color-border)', background: 'var(--color-bg-surface)',
+  padding: 20, borderRadius: 8, border: '1px solid var(--color-border)', background: 'var(--color-bg-surface)',
 };
 const muted = { fontSize: '0.75rem', color: 'var(--color-text-muted)' };
 const label = { fontSize: '0.8125rem', fontWeight: 600, color: 'var(--color-text-primary)' };
@@ -41,10 +41,10 @@ const statusOf = (f, running) => {
 };
 
 const TONES = {
-  ok: { color: '#16a34a', bg: 'rgba(22,163,74,0.12)' },
-  info: { color: '#2563eb', bg: 'rgba(37,99,235,0.12)' },
-  warn: { color: '#d97706', bg: 'rgba(217,119,6,0.12)' },
-  bad: { color: '#dc2626', bg: 'rgba(220,38,38,0.12)' },
+  ok: { color: '#0f6b3c', bg: '#e3f4ea' },
+  info: { color: '#1d46b0', bg: '#e5edff' },
+  warn: { color: '#8a5300', bg: '#fff7e0' },
+  bad: { color: '#a1231b', bg: '#fde8e6' },
 };
 
 const Pill = ({ tone, children }) => (
@@ -54,7 +54,7 @@ const Pill = ({ tone, children }) => (
 );
 
 const Stat = ({ icon: Icon, title, value, hint, tone }) => (
-  <div style={{ ...card, padding: 16, borderRadius: 14, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+  <div style={{ ...card, padding: 16, borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, ...muted }}>
       <Icon size={14} style={tone ? { color: TONES[tone].color } : undefined} />{title}
     </div>
@@ -64,8 +64,8 @@ const Stat = ({ icon: Icon, title, value, hint, tone }) => (
 );
 
 const HOW_CHIP = {
-  padding: '6px 10px', borderRadius: 8, fontSize: '0.75rem', fontWeight: 600,
-  background: 'rgba(139,92,246,0.15)', color: '#a78bfa',
+  padding: '6px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 500,
+  background: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)',
 };
 
 const Bar = ({ uploaded, verified, total }) => (
@@ -157,10 +157,10 @@ export default function UnifiedStorage() {
       <input ref={pickRef} type="file" hidden onChange={onPicked} />
 
       <header>
-        <h1 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '1.75rem', letterSpacing: '-0.02em', fontWeight: 700, color: 'var(--color-text-primary)', margin: 0 }}>
-          <Layers size={26} style={{ color: '#a78bfa' }} /> Unified Storage
+        <h1 style={{ fontSize: '1.75rem', letterSpacing: '-0.02em', fontWeight: 600, color: 'var(--color-text-primary)', margin: 0 }}>
+          Unified storage
         </h1>
-        <p style={{ ...muted, fontSize: '0.875rem', marginTop: 8, maxWidth: 760, lineHeight: 1.6 }}>
+        <p style={{ ...muted, fontSize: '0.875rem', marginTop: 6, maxWidth: 760, lineHeight: 1.55 }}>
           Store one file across several connected drives. Files are split into {formatFileSize(DEFAULT_CHUNK_SIZE)} chunks, each kept once on
           one drive and verified with SHA-256. This is not a backup: if a drive loses a chunk, the file can only be repaired from the original.
         </p>
@@ -170,7 +170,7 @@ export default function UnifiedStorage() {
       <section style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
         <div style={{
           ...card, flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'center',
-          background: 'linear-gradient(135deg, rgba(139,92,246,0.18), rgba(236,72,153,0.14))', border: '1px solid rgba(139,92,246,0.3)',
+          background: 'var(--color-bg-sidebar)', border: '1px solid var(--color-border)',
         }}>
           <div style={{ fontSize: '0.8125rem', fontWeight: 500, color: 'var(--color-text-secondary)' }}>Estimated free space</div>
           <div style={{ fontSize: '2.75rem', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, color: 'var(--color-text-primary)' }}>
@@ -194,15 +194,15 @@ export default function UnifiedStorage() {
         <div
           {...getRootProps()}
           style={{
-            border: `1.5px dashed ${isDragActive ? '#8b5cf6' : 'var(--color-border-strong, var(--color-border))'}`, borderRadius: 14,
-            background: isDragActive ? 'rgba(139,92,246,0.08)' : 'transparent', minHeight: 170,
+            border: `1.5px dashed ${isDragActive ? 'var(--color-accent)' : 'var(--color-border-strong)'}`, borderRadius: 8,
+            background: isDragActive ? 'var(--color-accent-soft)' : 'transparent', minHeight: 168,
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8,
             padding: 24, textAlign: 'center', cursor: 'pointer', color: 'var(--color-text-secondary)', fontSize: '0.8125rem',
           }}
         >
           <input {...getInputProps()} aria-label="Choose a file for Unified Storage" />
-          <span style={{ width: 48, height: 48, borderRadius: '50%', background: 'rgba(139,92,246,0.15)', color: '#a78bfa', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <UploadCloud size={24} />
+          <span style={{ width: 44, height: 44, borderRadius: 8, background: 'var(--color-accent-soft)', color: 'var(--color-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <UploadCloud size={22} />
           </span>
           <div style={{ fontSize: '0.9375rem' }}>{file ? <><b>{file.name}</b> · {formatFileSize(file.size)}</> : 'Drop a file here, or click to choose'}</div>
           {!file && <div style={muted}>Large files are fine. They are split automatically.</div>}
@@ -275,7 +275,7 @@ export default function UnifiedStorage() {
                 <span style={{ color: 'var(--color-text-primary)', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, minWidth: 0 }}>{a.email}</span>
                 {!status && cap && cap.limit !== null && (
                   <span aria-hidden style={{ flexBasis: '100%', height: 6, borderRadius: 3, background: 'var(--color-bg-surface)', overflow: 'hidden' }}>
-                    <span style={{ display: 'block', height: '100%', width: `${Math.min(100, (cap.usable / cap.limit) * 100)}%`, background: a.provider === 'dropbox' ? '#8b5cf6' : '#ec4899' }} />
+                    <span style={{ display: 'block', height: '100%', width: `${Math.min(100, (cap.usable / cap.limit) * 100)}%`, background: a.provider === 'dropbox' ? '#0061d5' : '#188a52' }} />
                   </span>
                 )}
                 <span style={{ flexBasis: '100%', ...muted }}>

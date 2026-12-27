@@ -17,7 +17,7 @@ const tileStyle = {
   justifyContent: 'center',
   gap: 4,
   padding: '0 4px',
-  borderRadius: 10,
+  borderRadius: 6,
   fontSize: '0.75rem',
   fontWeight: 500,
 };
@@ -86,11 +86,11 @@ export const FileDetailsPanel = ({
         <div style={{ flex: 1, overflowY: 'auto', padding: '0 24px 20px', display: 'flex', flexDirection: 'column', gap: 20 }} className="scrollbar-thin">
           <div
             style={{
-              height: 180,
+              height: 168,
               flexShrink: 0,
-              borderRadius: 14,
+              borderRadius: 8,
               background: 'var(--color-bg-elevated)',
-              border: '1px solid var(--color-border-subtle)',
+              border: '1px solid var(--color-border)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -196,7 +196,7 @@ export const FileDetailsPanel = ({
             )}
             <button
               className="du-btn du-btn-lg"
-              style={{ flex: isDropbox ? 1 : '0 0 auto', color: '#ef4444' }}
+              style={{ flex: isDropbox ? 1 : '0 0 auto', color: 'var(--color-danger)' }}
               onClick={() => onDelete?.(file)}
               aria-label="Move to trash"
               title="Move to trash"

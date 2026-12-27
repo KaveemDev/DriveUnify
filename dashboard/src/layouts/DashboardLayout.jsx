@@ -48,7 +48,7 @@ export const DashboardLayout = ({ children }) => {
         overflow: 'hidden',
         background: 'var(--color-bg-base)',
         color: 'var(--color-text-primary)',
-        fontFamily: '"Inter", system-ui, -apple-system, sans-serif',
+        fontFamily: '"IBM Plex Sans", system-ui, -apple-system, sans-serif',
       }}
     >
       {/* ── Mobile backdrop ── */}

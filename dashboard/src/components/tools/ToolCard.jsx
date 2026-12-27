@@ -51,23 +51,21 @@ export const ToolCard = ({ tool, category, compact = false }) => {
         textAlign: 'left',
         width: '100%',
         padding: compact ? '12px 14px' : '16px',
-        borderRadius: 12,
+        borderRadius: 8,
         background: 'var(--color-bg-surface)',
         border: '1px solid var(--color-border)',
         cursor: 'pointer',
-        transition: 'transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease',
+        transition: 'border-color 0.15s ease, background 0.15s ease',
         position: 'relative',
         gap: compact ? 8 : 10,
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = accent;
-        e.currentTarget.style.transform = 'translateY(-2px)';
-        e.currentTarget.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.12)';
+        e.currentTarget.style.borderColor = 'var(--color-border-strong)';
+        e.currentTarget.style.background = 'var(--color-bg-elevated)';
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.borderColor = 'var(--color-border)';
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = 'none';
+        e.currentTarget.style.background = 'var(--color-bg-surface)';
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 8 }}>

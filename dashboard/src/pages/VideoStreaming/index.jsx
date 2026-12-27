@@ -31,7 +31,7 @@ import { copyToClipboard } from '../../utils/helpers';
 
 const card = {
   padding: 18,
-  borderRadius: 14,
+  borderRadius: 8,
   border: '1px solid var(--color-border)',
   background: 'var(--color-bg-surface)',
 };
@@ -108,11 +108,10 @@ export default function VideoStreaming() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Video size={22} style={{ color: '#3b82f6' }} />
-            <span>Video Streaming</span>
+          <h1 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--color-text-primary)' }}>
+            Video streaming
           </h1>
-          <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--color-text-muted)' }}>
+          <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
             Generate branded DriveUnify URLs and HTML5 embed codes for videos stored in your Google Drive.
           </p>
         </div>

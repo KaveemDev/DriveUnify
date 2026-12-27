@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
 
   /* Brand / accent */
   --color-primary-50: #f4f4f5;
@@ -59,98 +59,106 @@
 
 /* ── CSS Variables — Light mode defaults ────────────────────── */
 :root {
-  --sidebar-width: 256px;
-  --header-height: 56px;
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --sidebar-width: 244px;
+  --header-height: 60px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
   --transition-normal: 220ms cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Surfaces */
-  --color-bg-base:      #f6f7f9;
+  --color-bg-base:      #ffffff;
   --color-bg-surface:   #ffffff;
-  --color-bg-elevated:  #f1f3f7;
-  --color-bg-overlay:   #e9ecf2;
-  --color-bg-sidebar:   #fbfcfd;
+  --color-bg-elevated:  #f0f1f4;
+  --color-bg-overlay:   #eceef2;
+  --color-bg-sidebar:   #f5f6f8;
 
   /* Borders */
-  --color-border:        rgba(15, 23, 42, 0.08);
-  --color-border-subtle: rgba(15, 23, 42, 0.045);
-  --color-border-strong: rgba(15, 23, 42, 0.16);
+  --color-border:        #dcdfe4;
+  --color-border-subtle: #eceef1;
+  --color-border-strong: #c9cdd4;
 
   /* Text */
-  --color-text-primary:   #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted:     #7c8799;
+  --color-text-primary:   #17191c;
+  --color-text-secondary: #565d68;
+  --color-text-muted:     #6f7785;
 
   /* Glass / Backdrops */
-  --glass-bg:     rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-bg:     rgba(255, 255, 255, 0.94);
+  --glass-border: #dcdfe4;
 
   /* Shadows */
-  --shadow-glass: 0 8px 28px -4px rgba(15, 23, 42, 0.08), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
-  --shadow-card:  0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.02);
-  --shadow-popup: 0 16px 40px -10px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --shadow-glass: 0 8px 24px -4px rgba(23, 25, 28, 0.08), 0 1px 3px 0 rgba(23, 25, 28, 0.04);
+  --shadow-card:  none;
+  --shadow-popup: 0 8px 24px -4px rgba(23, 25, 28, 0.12), 0 2px 6px -1px rgba(23, 25, 28, 0.06);
 
   /* Skeleton */
-  --skeleton-base:  rgba(226, 232, 240, 0.85);
-  --skeleton-shine: rgba(241, 245, 249, 0.98);
+  --skeleton-base:  #eceef2;
+  --skeleton-shine: #f5f6f8;
 
   /* Brand Accent (Cobalt) */
-  --color-accent:        #2563eb;
-  --color-accent-hover:  #1d4ed8;
+  --color-accent:        #2455d6;
+  --color-accent-hover:  #1d46b0;
   --color-accent-fg:     #ffffff;
-  --color-accent-soft:   rgba(37, 99, 235, 0.09);
-  --color-accent-border: rgba(37, 99, 235, 0.24);
+  --color-accent-soft:   #e2e9fb;
+  --color-accent-surface:#e9effd;
+  --color-accent-row:    #f3f6fe;
+  --color-accent-border: #b8ccf6;
 
   /* Semantic */
-  --color-success: #10b981;
-  --color-danger:  #ef4444;
+  --color-success:      #188a52;
+  --color-success-soft: #e3f4ea;
+  --color-danger:       #b3261e;
+  --color-danger-soft:  #fde8e6;
 
   /* Quick-action dark icon bg */
-  --qa-icon-bg: #0f172a;
+  --qa-icon-bg: #17191c;
   --qa-icon-fg: #ffffff;
 }
 
 /* ── Dark mode variables (DriveUnify Studio) ─────────────── */
 .dark {
-  --color-bg-base:      #090a0f;
-  --color-bg-surface:   #11131a;
-  --color-bg-elevated:  #171a24;
-  --color-bg-overlay:   #1f2330;
-  --color-bg-sidebar:   #0d0f15;
+  --color-bg-base:      #111316;
+  --color-bg-surface:   #16191e;
+  --color-bg-elevated:  #1e222a;
+  --color-bg-overlay:   #252a34;
+  --color-bg-sidebar:   #14171c;
 
-  --color-border:        rgba(255, 255, 255, 0.08);
-  --color-border-subtle: rgba(255, 255, 255, 0.045);
-  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --color-border:        #2a2f3a;
+  --color-border-subtle: #20242d;
+  --color-border-strong: #3a4150;
 
-  --color-text-primary:   #f4f5f7;
-  --color-text-secondary: #9ca3b4;
-  --color-text-muted:     #687083;
+  --color-text-primary:   #f1f3f5;
+  --color-text-secondary: #9aa1ad;
+  --color-text-muted:     #78808e;
 
-  --glass-bg:     rgba(17, 19, 26, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-bg:     rgba(22, 25, 30, 0.92);
+  --glass-border: #2a2f3a;
 
-  --shadow-glass: 0 12px 36px 0 rgba(0, 0, 0, 0.42);
-  --shadow-card:  0 1px 3px 0 rgba(0, 0, 0, 0.4);
-  --shadow-popup: 0 16px 44px -10px rgba(0, 0, 0, 0.65), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+  --shadow-glass: 0 12px 32px 0 rgba(0, 0, 0, 0.42);
+  --shadow-card:  none;
+  --shadow-popup: 0 12px 32px -6px rgba(0, 0, 0, 0.65), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
 
-  --skeleton-base:  rgba(23, 26, 36, 0.9);
-  --skeleton-shine: rgba(35, 40, 56, 0.85);
+  --skeleton-base:  #1e222a;
+  --skeleton-shine: #252a34;
 
-  --color-accent:        #4f7cff;
-  --color-accent-hover:  #638cff;
+  --color-accent:        #4c7bf4;
+  --color-accent-hover:  #618cf7;
   --color-accent-fg:     #ffffff;
-  --color-accent-soft:   rgba(79, 124, 255, 0.14);
-  --color-accent-border: rgba(79, 124, 255, 0.30);
+  --color-accent-soft:   rgba(76, 123, 244, 0.16);
+  --color-accent-surface:rgba(76, 123, 244, 0.18);
+  --color-accent-row:    rgba(76, 123, 244, 0.10);
+  --color-accent-border: rgba(76, 123, 244, 0.32);
 
-  --color-success: #10b981;
-  --color-danger:  #ef4444;
+  --color-success:      #34b876;
+  --color-success-soft: rgba(52, 184, 118, 0.14);
+  --color-danger:       #f06a63;
+  --color-danger-soft:  rgba(240, 106, 99, 0.14);
 
-  --qa-icon-bg: #1e2230;
-  --qa-icon-fg: #f4f5f7;
+  --qa-icon-bg: #1e222a;
+  --qa-icon-fg: #f1f3f5;
 }
 
 /* ── Base Styles ────────────────────────────────────────────── */
@@ -158,10 +166,15 @@
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* ── Custom Utility Classes ─────────────────────────────────── */
@@ -550,19 +563,19 @@ body {
 .du-card {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: 8px;
   box-shadow: var(--shadow-card);
 }
 .du-card-interactive {
   background: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: 8px;
   box-shadow: var(--shadow-card);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 .du-card-interactive:hover {
   border-color: var(--color-border-strong);
-  transform: translateY(-1px);
+  background: var(--color-bg-elevated);
 }
 .du-stat-card {
   padding: 18px 20px;
@@ -586,31 +599,30 @@ body {
   white-space: nowrap;
 }
 .du-btn {
-  height: 36px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 14px;
-  border-radius: 9px;
-  font-size: 0.8125rem;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   border: 1px solid var(--color-border);
   background: var(--color-bg-surface);
   color: var(--color-text-primary);
-  transition: background var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast), transform var(--transition-fast);
+  transition: background var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
 }
 .du-btn:hover { background: var(--color-bg-overlay); border-color: var(--color-border-strong); }
-.du-btn:active { transform: scale(0.985); }
 .du-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .du-btn:focus-visible, .du-icon-btn:focus-visible, .du-recent-card:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
-.du-btn-primary { background: var(--color-accent); color: var(--color-accent-fg); border-color: transparent; font-weight: 600; }
-.du-btn-primary:hover { background: var(--color-accent-hover); border-color: transparent; }
+.du-btn-primary { background: var(--color-accent); color: var(--color-accent-fg); border-color: var(--color-accent); font-weight: 600; }
+.du-btn-primary:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
 .du-btn-secondary { background: var(--color-bg-elevated); color: var(--color-text-primary); border-color: var(--color-border); }
 .du-btn-secondary:hover { background: var(--color-bg-overlay); border-color: var(--color-border-strong); }
 .du-btn-ghost { background: transparent; color: var(--color-text-secondary); border-color: transparent; }
@@ -619,7 +631,7 @@ body {
 .du-btn-danger:hover { opacity: 0.9; background: var(--color-danger); }
 .du-btn-warning { background: var(--color-warning-solid); color: #1a1608; border-color: transparent; font-weight: 600; }
 .du-btn-warning:hover { background: var(--color-warning-solid); border-color: transparent; opacity: 0.9; }
-.du-btn-lg { height: 40px; border-radius: 10px; }
+.du-btn-lg { min-height: 44px; padding: 0 14px; border-radius: 6px; }
 .du-icon-btn {
   width: 36px;
   height: 36px;
@@ -674,20 +686,49 @@ body {
     container: files / inline-size;
   }
   .du-chip {
-    height: 32px;
+    min-height: 36px;
     padding: 0 12px;
-    border-radius: 16px;
+    border-radius: 6px;
     border: 1px solid var(--color-border);
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-size: 0.8125rem;
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
     transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
   }
-  .du-chip:hover { background: var(--color-bg-overlay); color: var(--color-text-primary); }
-  .du-chip[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-fg); }
+  .du-chip:hover { background: var(--color-bg-overlay); }
+  .du-chip[aria-pressed="true"] { background: var(--color-text-primary); border-color: var(--color-text-primary); color: var(--color-bg-base); }
+  .du-scope-seg {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--color-bg-elevated);
+    padding: 4px;
+    border-radius: 8px;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .du-scope-seg button {
+    min-height: 34px;
+    border: 0;
+    border-radius: 6px;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+  }
+  .du-scope-seg button:hover { color: var(--color-text-primary); }
+  .du-scope-seg button[aria-pressed="true"] {
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
   .du-chip:focus-visible, .du-seg button:focus-visible, .du-row-btn:focus-visible, .du-file-card:focus-visible, .du-folder-tile:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
@@ -749,7 +790,7 @@ body {
   .du-table-body .du-table-row { cursor: pointer; user-select: none; transition: background var(--transition-fast); }
   .du-table-body .du-table-row:last-child { border-bottom: 0; }
   .du-table-body .du-table-row:hover { background: var(--color-bg-overlay); }
-  .du-table-body .du-table-row[data-selected="true"] { background: var(--color-bg-elevated); }
+  .du-table-body .du-table-row[data-selected="true"] { background: var(--color-accent-row); }
   .du-row-actions { display: flex; justify-content: flex-end; gap: 2px; }
   .du-row-btn {
     width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent;

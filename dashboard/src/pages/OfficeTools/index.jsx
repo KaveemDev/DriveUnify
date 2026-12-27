@@ -222,12 +222,12 @@ export const OfficeToolsPage = () => {
                 onClick={() => setSelectedCategory('all')}
                 style={{
                   padding: '6px 12px',
-                  borderRadius: 999,
-                  border: '1px solid var(--color-border)',
-                  background: selectedCategory === 'all' ? '#3b82f6' : 'var(--color-bg-surface)',
-                  color: selectedCategory === 'all' ? '#fff' : 'var(--color-text-secondary)',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
+                  borderRadius: 6,
+                  border: `1px solid ${selectedCategory === 'all' ? 'var(--color-text-primary)' : 'var(--color-border)'}`,
+                  background: selectedCategory === 'all' ? 'var(--color-text-primary)' : 'var(--color-bg-surface)',
+                  color: selectedCategory === 'all' ? 'var(--color-bg-base)' : 'var(--color-text-primary)',
+                  fontSize: '0.8125rem',
+                  fontWeight: 500,
                   cursor: 'pointer',
                 }}
               >
@@ -236,7 +236,6 @@ export const OfficeToolsPage = () => {
               {(TOOL_CATEGORIES || []).map((cat) => {
                 const active = selectedCategory === cat.id;
                 const count = categoryCounts[cat.id] || 0;
-                const catColor = cat.color || cat.accent || '#3b82f6';
                 return (
                   <button
                     key={cat.id}
@@ -244,11 +243,11 @@ export const OfficeToolsPage = () => {
                     onClick={() => setSelectedCategory(cat.id)}
                     style={{
                       padding: '6px 12px',
-                      borderRadius: 999,
-                      border: `1px solid ${active ? catColor : 'var(--color-border)'}`,
-                      background: active ? `${catColor}20` : 'var(--color-bg-surface)',
-                      color: active ? catColor : 'var(--color-text-secondary)',
-                      fontSize: '0.8rem',
+                      borderRadius: 6,
+                      border: `1px solid ${active ? 'var(--color-text-primary)' : 'var(--color-border)'}`,
+                      background: active ? 'var(--color-text-primary)' : 'var(--color-bg-surface)',
+                      color: active ? 'var(--color-bg-base)' : 'var(--color-text-primary)',
+                      fontSize: '0.8125rem',
                       fontWeight: 500,
                       cursor: 'pointer',
                     }}

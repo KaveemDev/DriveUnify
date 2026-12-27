@@ -31,7 +31,7 @@ export const FileList = ({
   const someSelected = !allSelected && files.some((f) => selectedFiles.includes(f.id));
 
   return (
-    <div className="du-card" style={{ overflow: 'clip' }}>
+    <div style={{ overflow: 'clip', borderTop: '1px solid var(--color-border-subtle)' }}>
       <div className="du-table-row du-table-head">
         <div style={{ display: 'flex', alignItems: 'center' }}>
           <input

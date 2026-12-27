@@ -53,157 +53,82 @@ export const AccountItem = ({ account, onDisconnect, onRefresh, onReconnect }) =
         onMouseLeave={() => setHovered(false)}
         style={{
           display: 'flex',
-          alignItems: 'center',
-          gap: 8,
+          flexDirection: 'column',
+          gap: 6,
           padding: '6px 8px',
+          margin: '0 -8px',
           borderRadius: 6,
           cursor: 'pointer',
-          marginBottom: 2,
           background: isSelected
-            ? 'var(--color-bg-elevated)'
+            ? 'var(--color-accent-soft)'
             : hovered
             ? 'var(--color-bg-overlay)'
             : 'transparent',
-          border: isSelected ? '1px solid var(--color-border)' : '1px solid transparent',
-          transition: 'background var(--transition-fast), border-color var(--transition-fast)',
+          transition: 'background var(--transition-fast)',
         }}
       >
-        {/* Provider Icon / Avatar */}
-        <div
-          style={{
-            position: 'relative',
-            width: 24,
-            height: 24,
-            flexShrink: 0,
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
           <div
             style={{
-              width: 24,
-              height: 24,
-              borderRadius: 6,
-              background: 'var(--color-bg-elevated)',
-              border: '1px solid var(--color-border)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              overflow: 'hidden',
-            }}
-          >
-            {account.picture ? (
-              <img src={account.picture} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            ) : (
-              <CloudProviderIcon provider={account.provider} size={13} />
-            )}
-          </div>
-          {account.picture && (
-            <div
-              style={{
-                position: 'absolute',
-                bottom: -2,
-                right: -2,
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                background: 'var(--color-bg-surface)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: '1px solid var(--color-border)',
-              }}
-            >
-              <CloudProviderIcon provider={account.provider} size={8} />
-            </div>
-          )}
-        </div>
-
-        {/* Info */}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div
-            style={{
-              fontSize: '0.78rem',
-              fontWeight: isSelected ? 600 : 500,
-              lineHeight: 1.25,
+              fontSize: '0.875rem',
+              fontWeight: isSelected ? 600 : 400,
               color: 'var(--color-text-primary)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
+              minWidth: 0,
             }}
+            title={account.email}
           >
-            {account.name || account.email.split('@')[0]}
-            {isExpired && (
-              <span
+            {({ dropbox: 'Dropbox', onedrive: 'OneDrive' }[account.provider] || 'Google Drive')}
+          </div>
+
+          {isExpired ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
+              <button
+                onClick={handleReconnect}
+                disabled={reconnecting}
                 style={{
-                  marginLeft: 4,
-                  fontSize: '0.625rem',
-                  background: '#f97316',
-                  color: '#fff',
-                  borderRadius: 3,
-                  padding: '1px 4px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 3,
+                  padding: '2px 7px',
+                  borderRadius: 4,
+                  border: '1px solid var(--color-warning-border)',
+                  background: 'var(--color-warning-bg)',
+                  color: 'var(--color-warning)',
+                  fontSize: '0.7rem',
+                  cursor: 'pointer',
                   fontWeight: 600,
                 }}
               >
-                expired
-              </span>
-            )}
-          </div>
-
-          {storage && (
-            <div style={{ marginTop: 3, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <div
+                <RefreshCw size={10} className={reconnecting ? 'animate-spin' : ''} />
+                {reconnecting ? 'Connecting…' : 'Reconnect'}
+              </button>
+            </div>
+          ) : hovered ? (
+            <div style={{ display: 'flex', gap: 2, flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRefresh?.(accountId);
+                }}
+                title="Refresh"
                 style={{
-                  flex: 1,
-                  height: 3,
-                  borderRadius: 99,
-                  background: 'var(--color-border)',
-                  overflow: 'hidden',
+                  width: 22,
+                  height: 22,
+                  borderRadius: 4,
+                  border: '1px solid var(--color-border)',
+                  background: 'var(--color-bg-surface)',
+                  color: 'var(--color-text-secondary)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                <div
-                  style={{
-                    width: `${usedPct}%`,
-                    height: '100%',
-                    borderRadius: 99,
-                    background: getAccountColor(account),
-                    transition: 'width 0.4s',
-                  }}
-                />
-              </div>
-              <span style={{ fontSize: '0.65rem', color: usedPct > 80 ? 'var(--color-warning)' : 'var(--color-text-muted)', fontWeight: usedPct > 80 ? 600 : 400, flexShrink: 0 }}>
-                {usedPct > 80 ? `${usedPct}%` : formatFileSize(storage.used)}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Actions */}
-        {isExpired ? (
-          <div
-            style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={handleReconnect}
-              disabled={reconnecting}
-              title="Click to reconnect Google Drive account"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 3,
-                padding: '2px 7px',
-                borderRadius: 4,
-                border: '1px solid rgba(245, 158, 11, 0.4)',
-                background: 'rgba(245, 158, 11, 0.12)',
-                color: '#f59e0b',
-                fontSize: '0.68rem',
-                cursor: 'pointer',
-                fontWeight: 600,
-              }}
-            >
-              <RefreshCw size={10} className={reconnecting ? 'animate-spin' : ''} />
-              {reconnecting ? 'Connecting…' : 'Reconnect'}
-            </button>
-            {hovered && (
+                <RefreshCw size={11} />
+              </button>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -211,12 +136,12 @@ export const AccountItem = ({ account, onDisconnect, onRefresh, onReconnect }) =
                 }}
                 title="Disconnect"
                 style={{
-                  width: 20,
-                  height: 20,
+                  width: 22,
+                  height: 22,
                   borderRadius: 4,
                   border: '1px solid var(--color-border)',
-                  background: 'transparent',
-                  color: '#ef4444',
+                  background: 'var(--color-bg-surface)',
+                  color: 'var(--color-danger)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -225,57 +150,35 @@ export const AccountItem = ({ account, onDisconnect, onRefresh, onReconnect }) =
               >
                 <X size={11} />
               </button>
-            )}
-          </div>
-        ) : hovered ? (
+            </div>
+          ) : null}
+        </div>
+
+        <div
+          style={{
+            height: 6,
+            borderRadius: 3,
+            background: 'var(--color-bg-overlay)',
+            overflow: 'hidden',
+          }}
+        >
           <div
-            style={{ display: 'flex', gap: 2, flexShrink: 0 }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onRefresh?.(accountId);
-              }}
-              title="Refresh"
-              style={{
-                width: 20,
-                height: 20,
-                borderRadius: 4,
-                border: '1px solid var(--color-border)',
-                background: 'transparent',
-                color: 'var(--color-text-muted)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <RefreshCw size={11} />
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowConfirm(true);
-              }}
-              title="Disconnect"
-              style={{
-                width: 20,
-                height: 20,
-                borderRadius: 4,
-                border: '1px solid var(--color-border)',
-                background: 'transparent',
-                color: '#ef4444',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <X size={11} />
-            </button>
-          </div>
-        ) : null}
+            style={{
+              width: `${usedPct}%`,
+              minWidth: usedPct > 0 ? 4 : 0,
+              height: 6,
+              borderRadius: 3,
+              background: getAccountColor(account),
+              transition: 'width 0.4s ease',
+            }}
+          />
+        </div>
+
+        <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+          {storage
+            ? `${formatFileSize(storage.used)} of ${formatFileSize(storage.limit)} used`
+            : account.email}
+        </div>
       </div>
 
       <ConfirmDialog

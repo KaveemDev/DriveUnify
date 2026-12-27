@@ -351,13 +351,13 @@ export default function OfficePage() {
       {/* ── Ultra-Compact Top Bar ── */}
       <header
         style={{
-          height: 40,
-          padding: '0 12px',
+          height: 48,
+          padding: '0 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid var(--color-border, #1e293b)',
-          background: 'var(--color-bg-sidebar, #0f172a)',
+          borderBottom: '1px solid var(--color-border)',
+          background: 'var(--color-bg-sidebar)',
           flexShrink: 0,
           gap: 10,
         }}
@@ -561,7 +561,7 @@ export default function OfficePage() {
                   background: 'var(--color-bg-base, #0b0f17)',
                 }}
               >
-                {['simple', 'advanced'].map((m) => (
+              {['simple', 'advanced'].map((m) => (
                   <button
                     key={m}
                     onClick={() => {
@@ -572,8 +572,8 @@ export default function OfficePage() {
                       padding: '2px 8px',
                       borderRadius: 5,
                       border: 'none',
-                      background: shellMode === m ? '#4f46e5' : 'transparent',
-                      color: shellMode === m ? '#fff' : 'var(--color-text-muted, #94a3b8)',
+                      background: shellMode === m ? 'var(--color-accent)' : 'transparent',
+                      color: shellMode === m ? '#fff' : 'var(--color-text-muted)',
                       fontSize: '0.72rem',
                       fontWeight: 600,
                       textTransform: 'capitalize',

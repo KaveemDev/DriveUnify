@@ -12,7 +12,7 @@ export const useColorMode = () => useContext(ColorModeContext);
 export const ThemeContextProvider = ({ children }) => {
   const [mode, setMode] = useState(() => {
     const savedMode = localStorage.getItem('themeMode');
-    return savedMode === 'light' || savedMode === 'dark' ? savedMode : 'dark';
+    return savedMode === 'light' || savedMode === 'dark' ? savedMode : 'light';
   });
 
   const setColorMode = (newMode) => {
@@ -45,37 +45,37 @@ export const ThemeContextProvider = ({ children }) => {
           mode,
           ...(mode === 'light'
             ? {
-                primary: { main: '#2563eb', light: '#3b82f6', dark: '#1d4ed8', contrastText: '#fff' },
-                secondary: { main: '#64748b' },
-                background: { default: '#f6f7f9', paper: '#ffffff' },
-                text: { primary: '#0f172a', secondary: '#475569', disabled: '#7c8799' },
-                divider: 'rgba(15, 23, 42, 0.08)',
+                primary: { main: '#2455d6', light: '#3b6be0', dark: '#1d46b0', contrastText: '#fff' },
+                secondary: { main: '#565d68' },
+                background: { default: '#ffffff', paper: '#ffffff' },
+                text: { primary: '#17191c', secondary: '#565d68', disabled: '#6f7785' },
+                divider: '#dcdfe4',
                 action: {
-                  hover: 'rgba(15, 23, 42, 0.04)',
-                  selected: 'rgba(37, 99, 235, 0.08)',
-                  disabledBackground: 'rgba(15, 23, 42, 0.04)',
+                  hover: '#eceef2',
+                  selected: '#e2e9fb',
+                  disabledBackground: '#f0f1f4',
                 },
               }
             : {
-                primary: { main: '#4f7cff', light: '#638cff', dark: '#3b66e0', contrastText: '#ffffff' },
-                secondary: { main: '#9ca3b4' },
-                background: { default: '#090a0f', paper: '#11131a' },
-                text: { primary: '#f4f5f7', secondary: '#9ca3b4', disabled: '#687083' },
-                divider: 'rgba(255, 255, 255, 0.08)',
+                primary: { main: '#4c7bf4', light: '#618cf7', dark: '#3765d8', contrastText: '#ffffff' },
+                secondary: { main: '#9aa1ad' },
+                background: { default: '#111316', paper: '#16191e' },
+                text: { primary: '#f1f3f5', secondary: '#9aa1ad', disabled: '#78808e' },
+                divider: '#2a2f3a',
                 action: {
-                  hover: 'rgba(255, 255, 255, 0.04)',
-                  selected: 'rgba(79, 124, 255, 0.14)',
-                  disabledBackground: 'rgba(255, 255, 255, 0.05)',
+                  hover: '#252a34',
+                  selected: 'rgba(76, 123, 244, 0.16)',
+                  disabledBackground: '#1e222a',
                 },
               }),
         },
         typography: {
-          fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+          fontFamily: '"IBM Plex Sans", system-ui, -apple-system, sans-serif',
           button: { textTransform: 'none', fontWeight: 500 },
-          body2: { fontSize: '0.8125rem' },
+          body2: { fontSize: '0.875rem' },
           caption: { fontSize: '0.75rem' },
         },
-        shape: { borderRadius: 8 },
+        shape: { borderRadius: 6 },
         components: {
           MuiCssBaseline: {
             styleOverrides: {

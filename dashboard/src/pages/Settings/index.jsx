@@ -41,7 +41,7 @@ import { getAccountId } from '../../utils/helpers';
 const Section = ({ title, description, children }) => (
   <div
     style={{
-      borderRadius: 10,
+      borderRadius: 8,
       border: '1px solid var(--color-border)',
       background: 'var(--color-bg-surface)',
       overflow: 'hidden',
@@ -53,7 +53,7 @@ const Section = ({ title, description, children }) => (
         style={{
           padding: '14px 20px',
           borderBottom: '1px solid var(--color-border)',
-          background: 'var(--color-bg-elevated)',
+          background: 'var(--color-bg-sidebar)',
         }}
       >
         {title && (

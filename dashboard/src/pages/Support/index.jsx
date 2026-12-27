@@ -8,30 +8,29 @@ import { motion } from 'framer-motion';
 
 /* ── reusable card ── */
 const SupportCard = ({ icon: Icon, title, description, action, onClick, external }) => (
-  <motion.div whileHover={{ y: -1 }} transition={{ duration: 0.15 }}>
-    <div
-      onClick={onClick}
-      style={{
-        padding: '20px',
-        borderRadius: 10,
-        border: '1px solid var(--color-border)',
-        background: 'var(--color-bg-surface)',
-        cursor: onClick ? 'pointer' : 'default',
-        display: 'flex', flexDirection: 'column', gap: 12,
-        transition: 'border-color 130ms, box-shadow 130ms',
-        height: '100%',
-      }}
-      onMouseEnter={e => {
-        if (onClick) {
-          e.currentTarget.style.borderColor = 'var(--color-border-strong)';
-          e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.06)';
-        }
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.borderColor = 'var(--color-border)';
-        e.currentTarget.style.boxShadow = 'none';
-      }}
-    >
+  <div
+    onClick={onClick}
+    style={{
+      padding: '20px',
+      borderRadius: 8,
+      border: '1px solid var(--color-border)',
+      background: 'var(--color-bg-surface)',
+      cursor: onClick ? 'pointer' : 'default',
+      display: 'flex', flexDirection: 'column', gap: 12,
+      transition: 'border-color 130ms, background 130ms',
+      height: '100%',
+    }}
+    onMouseEnter={e => {
+      if (onClick) {
+        e.currentTarget.style.borderColor = 'var(--color-border-strong)';
+        e.currentTarget.style.background = 'var(--color-bg-elevated)';
+      }
+    }}
+    onMouseLeave={e => {
+      e.currentTarget.style.borderColor = 'var(--color-border)';
+      e.currentTarget.style.background = 'var(--color-bg-surface)';
+    }}
+  >
       <div style={{
         width: 40, height: 40, borderRadius: 9,
         background: 'var(--color-bg-elevated)',
@@ -54,14 +53,13 @@ const SupportCard = ({ icon: Icon, title, description, action, onClick, external
         <div style={{
           display: 'flex', alignItems: 'center', gap: 6,
           fontSize: '0.78rem', fontWeight: 500,
-          color: 'var(--color-text-secondary)',
+          color: 'var(--color-accent)',
         }}>
           {action}
           {external ? <ExternalLink size={12} /> : <ArrowRight size={12} />}
         </div>
       )}
     </div>
-  </motion.div>
 );
 
 const FAQ_ITEMS = [

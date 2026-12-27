@@ -48,6 +48,7 @@ const getFileCategory = (mimeType = '', category = '') => {
   if (m.includes('spreadsheet') || m.includes('excel') || m.includes('csv') || c === 'sheet' || c === 'spreadsheet') return 'spreadsheets';
   if (m.includes('pdf') || c === 'pdf') return 'pdfs';
   if (m.includes('image') || m.startsWith('image/') || c === 'image') return 'images';
+  if (m.includes('video') || m.startsWith('video/') || c === 'video') return 'videos';
   return 'other';
 };
 
@@ -109,6 +110,7 @@ const Dashboard = () => {
   );
 
   // A selection from another view/filter/folder must not survive into this one
+  // Sync URL ?view= with activeNav in Redux
   useEffect(() => {
     dispatch(clearSelection());
   }, [dispatch, activeNav, activeFilter, inViewSearch, selectedAccount, currentFolder?.id]);
@@ -119,6 +121,40 @@ const Dashboard = () => {
     setInViewSearch('');
   };
 
+  // Listen for sidebar upload / analytics events and URL params
+  useEffect(() => {
+    const onTriggerUpload = () => {
+      if (connectedAccounts.length === 0) dispatch(setConnectModalOpen(true));
+      else fileInputRef.current?.click();
+    };
+    const onOpenAnalytics = () => setAnalyticsOpen(true);
+    window.addEventListener('du:trigger-upload', onTriggerUpload);
+    window.addEventListener('du:open-analytics', onOpenAnalytics);
+    return () => {
+      window.removeEventListener('du:trigger-upload', onTriggerUpload);
+      window.removeEventListener('du:open-analytics', onOpenAnalytics);
+    };
+  }, [connectedAccounts.length, dispatch]);
+
+  useEffect(() => {
+    if (searchParams.get('upload') === '1') {
+      if (connectedAccounts.length === 0) dispatch(setConnectModalOpen(true));
+      else fileInputRef.current?.click();
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('upload');
+        return next;
+      }, { replace: true });
+    }
+    if (searchParams.get('analytics') === '1') {
+      setAnalyticsOpen(true);
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('analytics');
+        return next;
+      }, { replace: true });
+    }
+  }, [searchParams, setSearchParams, connectedAccounts.length, dispatch]);
   // Sync URL ?view= with activeNav in Redux
   useEffect(() => {
     const viewParam = searchParams.get('view');
@@ -129,6 +165,7 @@ const Dashboard = () => {
     }
   }, [searchParams]);
 
+  // Sync URL ?view= with activeNav in Redux
   useEffect(() => {
     if (activeNav && activeNav !== 'home') {
       setSearchParams((prev) => {
@@ -163,6 +200,7 @@ const Dashboard = () => {
   const folderInputRef = useRef(null);
 
   // Global ⌘K / Ctrl+K keyboard shortcut listener
+  // Sync URL ?view= with activeNav in Redux
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -175,6 +213,7 @@ const Dashboard = () => {
   }, []);
 
   // Shared file preview link via URL query (?share=xyz)
+  // Sync URL ?view= with activeNav in Redux
   useEffect(() => {
     const shareId = searchParams.get('share');
     if (shareId && connectedAccounts.length > 0) {
@@ -252,9 +291,43 @@ const Dashboard = () => {
   const handleCopyToDrive = useCallback((file) => navigate('/transfer', { state: { files: [file] } }), [navigate]);
   const openTransfer = (preset) => navigate('/transfer', { state: preset });
 
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-  const displayName = user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'there';
+  const handleBatchDownload = () => {
+    const selected = processedFiles.filter((f) => selectedFiles.includes(f.id) && !isFolder(f));
+    selected.forEach((f) => handleDownload(f));
+  };
+
+  const handleBatchMove = () => {
+    const selected = processedFiles.filter((f) => selectedFiles.includes(f.id));
+    if (selected.length > 0) navigate('/transfer', { state: { files: selected } });
+  };
+
+  const handleBatchShare = () => {
+    const selected = processedFiles.filter((f) => selectedFiles.includes(f.id));
+    if (selected.length === 1) {
+      navigator.clipboard?.writeText(`${window.location.origin}/dashboard?share=${selected[0].id}`);
+      toast.success('Share link copied');
+    } else if (selected.length > 1) {
+      toast.success('Select a single file to copy its share link');
+    }
+  };
+
+  const providerCounts = useMemo(() => {
+    const counts = {};
+    connectedAccounts.forEach((a) => {
+      const p = a.provider || 'google';
+      counts[p] = (counts[p] || 0) + 1;
+    });
+    return counts;
+  }, [connectedAccounts]);
+
+  const getScopeLabel = (account) => {
+    const base = { dropbox: 'Dropbox', onedrive: 'OneDrive' }[account.provider] || 'Google Drive';
+    const p = account.provider || 'google';
+    if ((providerCounts[p] || 0) > 1) {
+      return `${base} (${account.email.split('@')[0]})`;
+    }
+    return base;
+  };
 
   const confirmDelete = async () => {
     const { file, permanent } = deleteConfirm;
@@ -453,15 +526,44 @@ const Dashboard = () => {
             className="scrollbar-thin"
           >
             <div className="du-page">
-              {/* 2. Page title */}
-              <div>
-                <h1 style={{ margin: 0, fontSize: '1.625rem', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, color: 'var(--color-text-primary)' }}>
-                  {VIEW_META[activeNav]?.title || `${greeting}, ${displayName}`}
-                </h1>
-                <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
-                  {VIEW_META[activeNav]?.subtitle ||
-                    `${connectedAccounts.length} ${connectedAccounts.length === 1 ? 'drive' : 'drives'} connected`}
-                </p>
+              {/* 2. Page title + Drive scope switcher */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                <div>
+                  <h1 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, color: 'var(--color-text-primary)' }}>
+                    {VIEW_META[activeNav]?.title || 'Home'}
+                  </h1>
+                  {VIEW_META[activeNav]?.subtitle && (
+                    <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--color-text-secondary)' }}>
+                      {VIEW_META[activeNav].subtitle}
+                    </p>
+                  )}
+                </div>
+
+                {connectedAccounts.length > 1 && (
+                  <div role="group" aria-label="Choose drive" className="du-scope-seg">
+                    <button
+                      type="button"
+                      aria-pressed={!selectedAccount}
+                      onClick={() => dispatch(setSelectedAccount(null))}
+                    >
+                      All drives
+                    </button>
+                    {connectedAccounts.map((a) => {
+                      const id = getAccountId(a);
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-pressed={selectedAccount === id}
+                          onClick={() => dispatch(setSelectedAccount(id))}
+                          title={a.email}
+                        >
+                          {getScopeLabel(a)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* 3. Expired / reconnect-required accounts */}
@@ -498,23 +600,14 @@ const Dashboard = () => {
                 </div>
               )}
 
-              {/* 4. Home overview: unified storage + suggestion, then recent files */}
+              {/* 4. Home overview: recent files */}
               {activeNav === 'home' && !currentFolder && (
-                <>
-                  <StorageOverview
-                    connectedAccounts={connectedAccounts}
-                    onConnectDrive={() => dispatch(setConnectModalOpen(true))}
-                    onSelectAccount={(accountId) => dispatch(setSelectedAccount(accountId))}
-                    onTransferFiles={openTransfer}
-                    onOpenAnalytics={() => setAnalyticsOpen(true)}
-                  />
-                  <RecentFiles
-                    files={files}
-                    onFileClick={handleFileClick}
-                    onContextMenu={handleContextMenu}
-                    onViewAllRecent={() => dispatch(setActiveNav('recent'))}
-                  />
-                </>
+                <RecentFiles
+                  files={files}
+                  onFileClick={handleFileClick}
+                  onContextMenu={handleContextMenu}
+                  onViewAllRecent={() => dispatch(setActiveNav('recent'))}
+                />
               )}
             </div>
 
@@ -535,6 +628,9 @@ const Dashboard = () => {
                 totalCount={processedFiles.length}
                 onSelectAll={() => dispatch(selectAll(processedFiles.map((f) => f.id)))}
                 onClearSelection={() => dispatch(clearSelection())}
+                onBatchDownload={handleBatchDownload}
+                onBatchMove={connectedAccounts.length > 1 ? handleBatchMove : undefined}
+                onBatchShare={handleBatchShare}
                 onBatchDelete={activeNav === 'trash' ? undefined : () => setBatchDeleteConfirm(true)}
               />
 

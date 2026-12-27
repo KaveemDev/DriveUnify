@@ -9,10 +9,20 @@ const FILTER_TABS = [
   { id: 'spreadsheets', label: 'Spreadsheets' },
   { id: 'pdfs', label: 'PDFs' },
   { id: 'images', label: 'Images' },
+  { id: 'videos', label: 'Videos' },
   { id: 'starred', label: 'Starred' },
 ];
 
-const SelectionBar = ({ selectedCount, totalCount, onSelectAll, onClearSelection, onBatchDelete }) => (
+const SelectionBar = ({
+  selectedCount,
+  totalCount,
+  onSelectAll,
+  onClearSelection,
+  onBatchDownload,
+  onBatchMove,
+  onBatchShare,
+  onBatchDelete,
+}) => (
   <div
     role="toolbar"
     aria-label={`${selectedCount} selected`}
@@ -20,28 +30,43 @@ const SelectionBar = ({ selectedCount, totalCount, onSelectAll, onClearSelection
       display: 'flex',
       flexWrap: 'wrap',
       alignItems: 'center',
-      gap: 4,
-      padding: '6px 6px 6px 14px',
-      borderRadius: 12,
-      background: 'var(--color-accent)',
-      color: 'var(--color-accent-fg)',
+      gap: 8,
+      padding: '8px 12px',
+      borderRadius: 6,
+      background: 'var(--color-accent-surface)',
+      color: 'var(--color-text-primary)',
     }}
   >
-    <span style={{ fontSize: '0.875rem', fontWeight: 600, marginRight: 'auto' }}>
+    <strong style={{ fontSize: '0.875rem', marginRight: 'auto' }}>
       {selectedCount} selected
-    </span>
+    </strong>
     {selectedCount < totalCount && (
-      <button className="du-btn du-on-accent" onClick={onSelectAll}>
-        <Check size={15} /> Select all {totalCount}
+      <button className="du-btn" onClick={onSelectAll}>
+        <Check size={14} /> Select all {totalCount}
+      </button>
+    )}
+    {onBatchDownload && (
+      <button className="du-btn" onClick={onBatchDownload}>
+        Download
+      </button>
+    )}
+    {onBatchMove && (
+      <button className="du-btn" onClick={onBatchMove}>
+        Move to another drive
+      </button>
+    )}
+    {onBatchShare && (
+      <button className="du-btn" onClick={onBatchShare}>
+        Share
       </button>
     )}
     {onBatchDelete && (
-      <button className="du-btn du-on-accent" onClick={onBatchDelete}>
-        <Trash2 size={15} /> Move to trash
+      <button className="du-btn" style={{ color: 'var(--color-danger)' }} onClick={onBatchDelete}>
+        <Trash2 size={14} /> Move to trash
       </button>
     )}
-    <button className="du-icon-btn du-on-accent" onClick={onClearSelection} aria-label="Clear selection" title="Clear selection">
-      <X size={16} />
+    <button className="du-icon-btn" onClick={onClearSelection} aria-label="Clear selection" title="Clear selection">
+      <X size={15} />
     </button>
   </div>
 );
@@ -61,6 +86,9 @@ export const FileToolbar = ({
   totalCount = 0,
   onSelectAll,
   onClearSelection,
+  onBatchDownload,
+  onBatchMove,
+  onBatchShare,
   onBatchDelete,
 }) => {
   const [sortOpen, setSortOpen] = useState(false);
@@ -192,6 +220,9 @@ export const FileToolbar = ({
           totalCount={totalCount}
           onSelectAll={onSelectAll}
           onClearSelection={onClearSelection}
+          onBatchDownload={onBatchDownload}
+          onBatchMove={onBatchMove}
+          onBatchShare={onBatchShare}
           onBatchDelete={onBatchDelete}
         />
       ) : (

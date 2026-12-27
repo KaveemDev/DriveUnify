@@ -52,8 +52,8 @@ const DriveCard = ({ account, selected, disabled, onClick, onDrop, dropHint }) =
       onDrop={onDrop ? (e) => { e.preventDefault(); setOver(false); onDrop(); } : undefined}
       title={dropHint}
       style={{
-        textAlign: 'left', padding: 12, borderRadius: 12, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.45 : 1,
-        background: selected ? `color-mix(in srgb, ${color} 10%, var(--color-bg-surface))` : 'var(--color-bg-surface)',
+        textAlign: 'left', padding: 12, borderRadius: 8, cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.45 : 1,
+        background: selected ? 'var(--color-accent-row)' : 'var(--color-bg-surface)',
         border: `1.5px ${over ? 'dashed' : 'solid'} ${selected || over ? color : 'var(--color-border)'}`,
         display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, color: 'var(--color-text-primary)',
       }}
@@ -232,11 +232,9 @@ const FlowLink = ({ active, from, to, onSwap, canSwap }) => (
         />
       ))}
     </div>
-    <motion.button
+    <button
       type="button"
       className="du-icon-btn du-icon-btn-outline"
-      whileHover={{ rotate: 180 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
       onClick={onSwap}
       disabled={!canSwap}
       aria-label="Swap source and destination"
@@ -244,7 +242,7 @@ const FlowLink = ({ active, from, to, onSwap, canSwap }) => (
       style={{ background: 'var(--color-bg-surface)', position: 'relative' }}
     >
       <ArrowLeftRight size={16} />
-    </motion.button>
+    </button>
   </div>
 );
 

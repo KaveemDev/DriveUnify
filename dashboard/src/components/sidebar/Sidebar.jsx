@@ -1,10 +1,10 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home, Folder, Clock, Star, Users, Trash2,
-  Plus, Settings, HelpCircle, PanelLeftClose, Sun, Moon,
-  LogOut, Layers, ArrowLeftRight, FileSpreadsheet, Wrench, Video
+  Plus, PanelLeftClose, Sun, Moon,
+  LogOut, Layers, ArrowLeftRight, FileSpreadsheet, Wrench, Video, Upload
 } from 'lucide-react';
 import { LogoMark } from '../common/LogoMark';
 import { AccountItem } from './AccountItem';
@@ -17,7 +17,7 @@ import { useAuth } from '../../hooks/useAuth';
 
 const FILE_NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home, to: '/dashboard' },
-  { id: 'files', label: 'My Files', icon: Folder, to: '/dashboard' },
+  { id: 'files', label: 'My files', icon: Folder, to: '/dashboard' },
   { id: 'recent', label: 'Recent', icon: Clock, to: '/dashboard' },
   { id: 'starred', label: 'Starred', icon: Star, to: '/dashboard' },
   { id: 'shared', label: 'Shared', icon: Users, to: '/dashboard' },
@@ -25,25 +25,24 @@ const FILE_NAV_ITEMS = [
 ];
 
 const WORKSPACE_NAV_ITEMS = [
-  { id: 'unified', label: 'Unified Storage', icon: Layers, to: '/unified' },
-  { id: 'transfer', label: 'Transfer', icon: ArrowLeftRight, to: '/transfer' },
-  { id: 'video-streaming', label: 'Video Streaming', icon: Video, to: '/video-streaming' },
-  { id: 'office', label: 'Office Suite', icon: FileSpreadsheet, to: '/office' },
-  { id: 'office-tools', label: 'Document Tools', icon: Wrench, to: '/office/tools' },
+  { id: 'unified', label: 'Unified storage', icon: Layers, to: '/unified' },
+  { id: 'transfer', label: 'Transfer between drives', icon: ArrowLeftRight, to: '/transfer' },
+  { id: 'video-streaming', label: 'Video streaming', icon: Video, to: '/video-streaming' },
+  { id: 'office', label: 'Office suite', icon: FileSpreadsheet, to: '/office' },
+  { id: 'office-tools', label: 'Document tools', icon: Wrench, to: '/office/tools' },
 ];
 
 const sectionLabelStyle = {
-  padding: '6px 10px 4px',
-  fontSize: '0.675rem',
-  fontWeight: 600,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'var(--color-text-muted)',
+  padding: '4px 10px',
+  fontSize: '0.8125rem',
+  fontWeight: 500,
+  color: 'var(--color-text-secondary)',
 };
 
 export const Sidebar = ({ onSelectView }) => {
   const dispatch = useDispatch();
   const location = useLocation();
+  const navigate = useNavigate();
   const { selectedAccount } = useSelector((s) => s.drive);
   const connectedAccounts = useAccountsWithStorage();
   const { activeNav } = useSelector((s) => s.ui);
@@ -62,6 +61,24 @@ export const Sidebar = ({ onSelectView }) => {
     onSelectView?.(itemId);
   };
 
+  const handleUploadClick = () => {
+    if (window.innerWidth < 1024) dispatch(setSidebarOpen(false));
+    if (location.pathname === '/dashboard') {
+      window.dispatchEvent(new CustomEvent('du:trigger-upload'));
+    } else {
+      navigate('/dashboard?upload=1');
+    }
+  };
+
+  const handleAnalyticsClick = () => {
+    if (window.innerWidth < 1024) dispatch(setSidebarOpen(false));
+    if (location.pathname === '/dashboard') {
+      window.dispatchEvent(new CustomEvent('du:open-analytics'));
+    } else {
+      navigate('/dashboard?analytics=1');
+    }
+  };
+
   return (
     <aside
       style={{
@@ -78,12 +95,10 @@ export const Sidebar = ({ onSelectView }) => {
       {/* ── Top: Brand + Collapse ── */}
       <div
         style={{
-          height: 'var(--header-height)',
-          padding: '0 14px',
+          padding: '18px 14px 12px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid var(--color-border)',
           flexShrink: 0,
         }}
       >
@@ -96,42 +111,41 @@ export const Sidebar = ({ onSelectView }) => {
             gap: 8,
             textDecoration: 'none',
             color: 'inherit',
+            paddingLeft: 4,
           }}
         >
-          <LogoMark size={26} />
-          <span style={{ fontSize: '0.875rem', fontWeight: 600, letterSpacing: '-0.01em', color: 'var(--color-text-primary)' }}>
+          <LogoMark size={24} />
+          <span style={{ fontSize: '1.125rem', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--color-text-primary)' }}>
             DriveUnify
-          </span>
-          <span
-            style={{
-              fontSize: '0.625rem',
-              fontWeight: 500,
-              padding: '1px 5px',
-              borderRadius: 4,
-              background: 'var(--color-bg-elevated)',
-              border: '1px solid var(--color-border)',
-              color: 'var(--color-text-muted)',
-            }}
-          >
-            v2.0
           </span>
         </Link>
 
-        {/* Collapse toggle (desktop / mobile) */}
         <button
           onClick={() => dispatch(setSidebarOpen(false))}
           title="Collapse sidebar"
           aria-label="Collapse sidebar"
           className="du-icon-btn"
-          style={{ width: 28, height: 28, borderRadius: 7 }}
+          style={{ width: 28, height: 28, borderRadius: 6 }}
         >
           <PanelLeftClose size={15} />
         </button>
       </div>
 
+      {/* ── Primary Upload CTA ── */}
+      <div style={{ padding: '0 12px 16px', flexShrink: 0 }}>
+        <button
+          type="button"
+          onClick={handleUploadClick}
+          className="du-btn du-btn-primary du-btn-lg"
+          style={{ width: '100%' }}
+        >
+          <Upload size={15} />
+          Upload files
+        </button>
+      </div>
+
       {/* ── Primary Navigation ── */}
-      <div style={{ padding: '12px 10px 4px', display: 'flex', flexDirection: 'column', gap: 2, flexShrink: 0 }}>
-        <div style={sectionLabelStyle}>Files</div>
+      <div style={{ padding: '0 12px 8px', display: 'flex', flexDirection: 'column', gap: 2, flexShrink: 0 }}>
         {FILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === '/dashboard' && !selectedAccount && activeNav === item.id;
@@ -145,35 +159,29 @@ export const Sidebar = ({ onSelectView }) => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 9,
-                padding: '7px 10px',
-                borderRadius: 8,
+                minHeight: 36,
+                padding: '0 10px',
+                borderRadius: 6,
                 background: isActive ? 'var(--color-accent-soft)' : 'transparent',
-                color: isActive ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-                fontSize: '0.8125rem',
-                fontWeight: isActive ? 600 : 500,
+                color: 'var(--color-text-primary)',
+                fontSize: '0.875rem',
+                fontWeight: isActive ? 600 : 400,
                 textDecoration: 'none',
                 cursor: 'pointer',
-                transition: 'background var(--transition-fast), color var(--transition-fast)',
+                transition: 'background var(--transition-fast)',
               }}
               onMouseEnter={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.background = 'var(--color-bg-overlay)';
-                  e.currentTarget.style.color = 'var(--color-text-primary)';
-                }
+                if (!isActive) e.currentTarget.style.background = 'var(--color-bg-overlay)';
               }}
               onMouseLeave={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = 'var(--color-text-secondary)';
-                }
+                if (!isActive) e.currentTarget.style.background = 'transparent';
               }}
             >
               <Icon
                 size={15}
                 style={{
                   flexShrink: 0,
-                  color: isActive ? 'var(--color-accent)' : 'currentColor',
-                  opacity: isActive ? 1 : 0.8,
+                  color: isActive ? 'var(--color-accent)' : 'var(--color-text-secondary)',
                 }}
               />
               <span>{item.label}</span>
@@ -181,7 +189,8 @@ export const Sidebar = ({ onSelectView }) => {
           );
         })}
 
-        <div style={{ ...sectionLabelStyle, marginTop: 10 }}>Workspace</div>
+        <div style={{ margin: '10px 0 8px', height: 1, background: 'var(--color-border)' }} />
+        <div style={sectionLabelStyle}>Tools</div>
         {WORKSPACE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = item.to === '/office'
@@ -197,237 +206,157 @@ export const Sidebar = ({ onSelectView }) => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 9,
-                padding: '7px 10px',
-                borderRadius: 8,
+                minHeight: 36,
+                padding: '0 10px',
+                borderRadius: 6,
                 background: isActive ? 'var(--color-accent-soft)' : 'transparent',
-                color: isActive ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-                fontSize: '0.8125rem',
-                fontWeight: isActive ? 600 : 500,
+                color: 'var(--color-text-primary)',
+                fontSize: '0.875rem',
+                fontWeight: isActive ? 600 : 400,
                 textDecoration: 'none',
                 cursor: 'pointer',
-                transition: 'background var(--transition-fast), color var(--transition-fast)',
+                transition: 'background var(--transition-fast)',
               }}
               onMouseEnter={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.background = 'var(--color-bg-overlay)';
-                  e.currentTarget.style.color = 'var(--color-text-primary)';
-                }
+                if (!isActive) e.currentTarget.style.background = 'var(--color-bg-overlay)';
               }}
               onMouseLeave={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.color = 'var(--color-text-secondary)';
-                }
+                if (!isActive) e.currentTarget.style.background = 'transparent';
               }}
             >
               <Icon
                 size={15}
                 style={{
                   flexShrink: 0,
-                  color: isActive ? 'var(--color-accent)' : 'currentColor',
-                  opacity: isActive ? 1 : 0.8,
+                  color: isActive ? 'var(--color-accent)' : 'var(--color-text-secondary)',
                 }}
               />
-              <span>{item.label}</span>
+              <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
             </Link>
           );
         })}
       </div>
 
-      <div style={{ margin: '10px 12px 6px', height: 1, background: 'var(--color-border)' }} />
-
       {/* ── Connected Storage Section ── */}
       <div
         style={{
           flex: 1,
-          padding: '0 10px 8px',
+          padding: '12px 16px 12px',
           overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: 2,
+          gap: 12,
         }}
         className="scrollbar-thin"
       >
         <div
           style={{
+            marginTop: 'auto',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            ...sectionLabelStyle,
           }}
         >
-          <span>Connected Drives</span>
-          <span style={{ fontSize: '0.675rem', fontVariantNumeric: 'tabular-nums' }}>{connectedAccounts.length}</span>
+          <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text-primary)' }}>Storage</span>
+          {connectedAccounts.length > 0 && (
+            <button
+              type="button"
+              onClick={handleAnalyticsClick}
+              style={{
+                border: 0,
+                background: 'transparent',
+                padding: 0,
+                fontSize: '0.75rem',
+                color: 'var(--color-accent)',
+                cursor: 'pointer',
+              }}
+            >
+              Analytics
+            </button>
+          )}
         </div>
 
-        {connectedAccounts.map((account) => (
-          <AccountItem
-            key={getAccountId(account)}
-            account={account}
-            onDisconnect={disconnectAccount}
-            onRefresh={refreshAccount}
-            onReconnect={reconnectAccount}
-          />
-        ))}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {connectedAccounts.map((account) => (
+            <AccountItem
+              key={getAccountId(account)}
+              account={account}
+              onDisconnect={disconnectAccount}
+              onRefresh={refreshAccount}
+              onReconnect={reconnectAccount}
+            />
+          ))}
+        </div>
 
-        {/* Connect Drive Action */}
         <button
+          type="button"
           onClick={() => dispatch(setConnectModalOpen(true))}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            width: '100%',
-            padding: '7px 10px',
-            borderRadius: 8,
-            border: '1px dashed var(--color-border-strong)',
-            background: 'transparent',
-            color: 'var(--color-text-secondary)',
-            fontSize: '0.78rem',
-            fontWeight: 500,
-            cursor: 'pointer',
-            marginTop: 6,
-            transition: 'background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast)',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'var(--color-accent-soft)';
-            e.currentTarget.style.borderColor = 'var(--color-accent-border)';
-            e.currentTarget.style.color = 'var(--color-text-primary)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'transparent';
-            e.currentTarget.style.borderColor = 'var(--color-border-strong)';
-            e.currentTarget.style.color = 'var(--color-text-secondary)';
-          }}
+          className="du-btn"
+          style={{ width: '100%', flexShrink: 0 }}
         >
           <Plus size={14} />
-          <span>Connect drive</span>
+          Connect a drive
         </button>
       </div>
 
-      {/* ── Bottom Section: Settings, Support, Profile ── */}
+      {/* ── Bottom Section: Profile, Settings, Help ── */}
       <div
         style={{
           borderTop: '1px solid var(--color-border)',
-          padding: '8px 10px',
+          padding: '12px 16px 16px',
           display: 'flex',
-          flexDirection: 'column',
-          gap: 2,
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
           flexShrink: 0,
         }}
       >
-        <Link
-          to="/support"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 9,
-            padding: '5px 8px',
-            borderRadius: 6,
-            color: isSupport ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-            background: isSupport ? 'var(--color-bg-elevated)' : 'transparent',
-            fontSize: '0.78rem',
-            fontWeight: isSupport ? 600 : 500,
-            textDecoration: 'none',
-            transition: 'background var(--transition-fast)',
-          }}
-          onMouseEnter={(e) => !isSupport && (e.currentTarget.style.background = 'var(--color-bg-overlay)')}
-          onMouseLeave={(e) => !isSupport && (e.currentTarget.style.background = 'transparent')}
-        >
-          <HelpCircle size={14} />
-          <span>Help & Support</span>
-        </Link>
-
-        <Link
-          to="/settings"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 9,
-            padding: '5px 8px',
-            borderRadius: 6,
-            color: isSettings ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-            background: isSettings ? 'var(--color-bg-elevated)' : 'transparent',
-            fontSize: '0.78rem',
-            fontWeight: isSettings ? 600 : 500,
-            textDecoration: 'none',
-            transition: 'background var(--transition-fast)',
-          }}
-          onMouseEnter={(e) => !isSettings && (e.currentTarget.style.background = 'var(--color-bg-overlay)')}
-          onMouseLeave={(e) => !isSettings && (e.currentTarget.style.background = 'transparent')}
-        >
-          <Settings size={14} />
-          <span>Settings</span>
-        </Link>
-
-        {/* User Profile strip */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 9,
-            padding: '8px 6px 4px',
-            marginTop: 4,
-            borderTop: '1px solid var(--color-border-subtle)',
-          }}
-        >
+        <div style={{ minWidth: 0 }}>
           <div
             style={{
-              width: 26,
-              height: 26,
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff',
-              fontSize: '0.7rem',
-              fontWeight: 600,
-              flexShrink: 0,
+              fontSize: '0.875rem',
+              fontWeight: 500,
+              color: 'var(--color-text-primary)',
+              whiteSpace: 'nowrap',
               overflow: 'hidden',
+              textOverflow: 'ellipsis',
             }}
           >
-            {user?.photoURL ? (
-              <img src={user.photoURL} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            ) : (
-              (user?.displayName?.[0] || user?.email?.[0] || 'U').toUpperCase()
-            )}
+            {user?.displayName || user?.email?.split('@')[0] || 'My Account'}
           </div>
-
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 2, fontSize: '0.8125rem' }}>
+            <Link
+              to="/settings"
               style={{
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                color: 'var(--color-text-primary)',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
+                color: 'var(--color-accent)',
+                fontWeight: isSettings ? 600 : 400,
+                textDecoration: 'none',
               }}
             >
-              {user?.displayName || 'My Account'}
-            </div>
-            <div
+              Settings
+            </Link>
+            <Link
+              to="/support"
               style={{
-                fontSize: '0.675rem',
-                color: 'var(--color-text-muted)',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
+                color: 'var(--color-accent)',
+                fontWeight: isSupport ? 600 : 400,
+                textDecoration: 'none',
               }}
             >
-              {user?.email || ''}
-            </div>
+              Help
+            </Link>
           </div>
+        </div>
 
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
           <button
             onClick={toggleColorMode}
             title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             className="du-icon-btn du-icon-btn-outline"
-            style={{ width: 28, height: 28, borderRadius: 7 }}
+            style={{ width: 32, height: 32, borderRadius: 6 }}
           >
-            {mode === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
+            {mode === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
           </button>
 
           <button
@@ -435,9 +364,9 @@ export const Sidebar = ({ onSelectView }) => {
             title="Sign out"
             aria-label="Sign out"
             className="du-icon-btn"
-            style={{ width: 28, height: 28, borderRadius: 7 }}
+            style={{ width: 32, height: 32, borderRadius: 6 }}
           >
-            <LogOut size={13} />
+            <LogOut size={14} />
           </button>
         </div>
       </div>

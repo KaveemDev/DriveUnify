@@ -65,28 +65,15 @@ const Login = () => {
     <div
       style={{
         minHeight: '100dvh',
-        background: 'var(--color-bg-base)',
+        background: 'var(--color-bg-sidebar)',
         color: 'var(--color-text-primary)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 20,
         position: 'relative',
-        overflow: 'hidden',
       }}
     >
-      {/* Subtle Cobalt ambient glow */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          background: mode === 'dark'
-            ? 'radial-gradient(60% 50% at 50% 0%, rgba(79, 124, 255, 0.16), transparent 70%)'
-            : 'radial-gradient(60% 50% at 50% 0%, rgba(37, 99, 235, 0.10), transparent 70%)',
-        }}
-      />
 
       {/* Top-right theme toggle */}
       <button
@@ -105,8 +92,8 @@ const Login = () => {
         <div
           className="du-card"
           style={{
-            padding: '36px 32px 30px',
-            borderRadius: 20,
+            padding: '32px 28px 28px',
+            borderRadius: 10,
             boxShadow: 'var(--shadow-popup)',
           }}
         >
